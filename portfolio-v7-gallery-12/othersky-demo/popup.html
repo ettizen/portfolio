@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other Sky</title>
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main class="app" id="app">
+  <div class="glow" id="glow" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="who">
+      <p class="name" id="name">Mina</p>
+      <div class="dots" id="dots" role="tablist" aria-label="People"></div>
+    </div>
+    <div class="tools">
+    <button class="icon" id="themeBtn" type="button" aria-label="Switch to dark mode">
+      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <button class="icon" id="edit" type="button" aria-label="Edit people and hours" aria-controls="sheet" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="10" cy="17" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+    </button>
+    </div>
+  </header>
+
+  <section class="frame" aria-label="Their local time and sky">
+    <div class="window" id="win">
+      <div class="sky" id="sky"></div>
+      <div class="grain"></div>
+      <div class="stars" id="stars"></div>
+      <div class="orb" id="orb"></div>
+      <div class="shade" id="shade"><span></span></div>
+      <div class="face" id="face">
+        <p class="time"><span id="time">12:13</span><span class="ampm" id="ampm">PM</span></p>
+        <p class="place" id="place">Sat, Seoul</p>
+        <p class="diff" id="diff">+14h</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="status" id="status" data-tone="ok" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span><b id="state">Free to call</b><span id="when"></span>
+  </p>
+
+  <section class="track">
+    <div class="barwrap">
+      <div class="bar" id="bar" tabindex="0" role="slider" aria-label="Scrub through your day" aria-valuemin="0" aria-valuemax="1440" aria-valuenow="0">
+        <div id="dims"></div>
+        <div id="edges"></div>
+        <div class="cursor" id="cursor" hidden></div>
+      </div>
+      <div class="now" id="now"><span class="tip">Now</span></div>
+    </div>
+    <p class="legend"><span id="legL">Overlap</span><span id="legR"></span></p>
+  </section>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-top">
+      <p class="sheet-title">People and hours</p>
+      <button type="button" class="done" id="done">Done</button>
+    </div>
+    <div id="meBlock"></div>
+    <div class="order" id="order" hidden>
+      <p class="order-label">Order <span>Drag to reorder</span></p>
+      <ul class="plist" id="plist"></ul>
+    </div>
+    <div id="blocks"></div>
+    <p class="err" id="tzError" role="alert" hidden></p>
+    <div class="appearance">
+      <p id="themeLabel">Appearance</p>
+      <div class="seg" id="theme" role="radiogroup" aria-labelledby="themeLabel">
+        <button type="button" role="radio" data-v="auto" aria-checked="true">Auto</button>
+        <button type="button" role="radio" data-v="light" aria-checked="false">Light</button>
+        <button type="button" role="radio" data-v="dark" aria-checked="false">Dark</button>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="ghost" id="addPerson">Add person</button>
+      <label class="toggle"><input type="checkbox" id="h24"><span>24-hour</span></label>
+    </div>
+    <datalist id="zones"></datalist>
+  </div>
+</main>
+<script src="logic.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

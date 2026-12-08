@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cuebit — 3D formation view</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --frame-w:963px;
+    --frame-h:568px;
+    --bg:#222A1E;
+    --grid:#C9FFBC;
+
+    /* live rotation state — written by the script */
+    --yaw:0deg;
+    --tilt:0deg;
+    --lift:0px;      /* how high the marks stand off the floor */
+    --floor:0;       /* 0 in 2D, 1 in 3D — fades the floor grid in perspective */
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:#111;
+    display:grid;place-items:center;min-height:100vh;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;
+  }
+
+  /* ---------- the frame ---------- */
+  .stage3d{
+    position:relative;
+    width:var(--frame-w);height:var(--frame-h);
+    background:var(--bg);
+    overflow:hidden;
+    perspective:1200px;
+    perspective-origin:50% 42%;
+    touch-action:none;
+    cursor:grab;
+    user-select:none;
+  }
+  .stage3d.dragging{cursor:grabbing;}
+  .stage3d.flat{cursor:default;}
+
+  /* ---------- world ---------- */
+  .world{
+    position:absolute;inset:0;
+    transform-style:preserve-3d;
+    transform:rotateX(var(--tilt)) rotateZ(var(--yaw));
+    transition:transform .7s cubic-bezier(.22,.8,.26,1);
+  }
+  .stage3d.dragging .world{transition:none;}
+
+  /* dashed floor grid, drawn large so it runs past the frame edges */
+  .floor{
+    position:absolute;left:50%;top:50%;
+    width:2200px;height:1500px;
+    margin-left:-1100px;margin-top:-750px;
+    background-image:url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='68' height='68'>\
+<path d='M0 .5H68M.5 0V68' stroke='%23C9FFBC' stroke-width='1' stroke-dasharray='5 7' fill='none'/>\
+</svg>");
+    opacity:.5;
+    -webkit-mask-image:radial-gradient(ellipse 46% 52% at 50% 50%,#000 55%,transparent 100%);
+    mask-image:radial-gradient(ellipse 46% 52% at 50% 50%,#000 55%,transparent 100%);
+    transition:opacity .7s ease;
+  }
+
+  /* ---------- dancers ---------- */
+  .dancer{
+    position:absolute;left:50%;top:50%;
+    width:0;height:0;
+    transform-style:preserve-3d;
+    /* --x / --y are stage coordinates in px, set per dancer */
+    translate:var(--x) var(--y);
+  }
+
+  /* the mark's footprint, lying flat on the floor */
+  .base{
+    position:absolute;
+    width:var(--d);height:var(--d);
+    left:calc(var(--d) / -2);top:calc(var(--d) / -2);
+    border-radius:50%;
+    background:var(--c);
+    opacity:calc(var(--floor) * .75);
+    transition:opacity .7s ease;
+  }
+
+  /* the standing pill — counter-rotated so it always faces the camera */
+  .billboard{
+    position:absolute;
+    width:var(--d);
+    height:calc(var(--d) + var(--lift));
+    left:calc(var(--d) / -2);
+    top:calc((var(--d) + var(--lift)) * -1 + var(--d) / 2);
+    transform-origin:50% calc(100% - var(--d) / 2);
+    transform:rotateZ(calc(var(--yaw) * -1)) rotateX(calc(var(--tilt) * -1));
+    transition:height .7s cubic-bezier(.22,.8,.26,1),
+               top .7s cubic-bezier(.22,.8,.26,1),
+               transform .7s cubic-bezier(.22,.8,.26,1);
+  }
+  .stage3d.dragging .billboard{transition:height .7s cubic-bezier(.22,.8,.26,1), top .7s cubic-bezier(.22,.8,.26,1);}
+
+  /* translucent column from the head down to the floor */
+  .column{
+    position:absolute;left:0;right:0;
+    top:calc(var(--d) / 2);
+    bottom:0;
+    border-radius:calc(var(--d) / 2);
+    background:var(--c);
+    opacity:calc(var(--floor) * .42);
+    transition:opacity .7s ease;
+  }
+
+  .head{
+    position:absolute;top:0;left:0;
+    width:var(--d);height:var(--d);
+    border-radius:50%;
+    background:var(--c);
+    display:grid;place-items:center;
+    font-size:21px;font-weight:600;letter-spacing:.01em;
+    color:var(--ink,#15201A);
+  }
+
+  /* ---------- 2D / 3D toggle ---------- */
+  .toggle{
+    position:absolute;right:20px;bottom:18px;z-index:5;
+    display:flex;align-items:center;gap:2px;
+    background:rgba(226,235,222,.20);
+    border-radius:999px;padding:4px;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .toggle button{
+    appearance:none;border:0;cursor:pointer;
+    font:inherit;font-size:15px;font-weight:600;letter-spacing:.01em;
+    width:40px;height:40px;border-radius:50%;
+    display:grid;place-items:center;
+    background:transparent;color:rgba(236,244,232,.55);
+    transition:background .22s ease,color .22s ease;
+  }
+  .toggle button:hover{color:rgba(236,244,232,.8);}
+  .toggle button[aria-pressed="true"]{
+    background:var(--grid);color:#141B10;
+  }
+  .toggle button[aria-pressed="true"]:hover{color:#141B10;}
+  .toggle button:focus-visible{outline:2px solid var(--grid);outline-offset:3px;}
+
+  .hint{
+    position:absolute;left:20px;bottom:20px;z-index:5;
+    font-size:12px;color:rgba(201,255,188,.5);
+    opacity:var(--floor);transition:opacity .5s ease;
+    pointer-events:none;
+  }
+  .stage3d.touched .hint{opacity:0;}
+
+  @media (prefers-reduced-motion:reduce){
+    .world,.billboard,.base,.column,.floor{transition:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage3d flat" id="stage">
+  <div class="world" id="world">
+    <div class="floor"></div>
+
+    <!-- --x/--y: position on the stage floor · --d: mark diameter · --c: dancer colour -->
+    <div class="dancer" style="--x:-108px; --y:-76px; --d:74px; --c:#FFFD9C;">
+      <div class="base"></div>
+      <div class="billboard"><div class="column"></div><div class="head">SG</div></div>
+    </div>
+
+    <div class="dancer" style="--x:112px; --y:-76px; --d:74px; --c:#0088FF; --ink:#FFFFFF;">
+      <div class="base"></div>
+      <div class="billboard"><div class="column"></div><div class="head">WD</div></div>
+    </div>
+
+    <div class="dancer" style="--x:-8px; --y:36px; --d:74px; --c:#FF62CB; --ink:#FFFFFF;">
+      <div class="base"></div>
+      <div class="billboard"><div class="column"></div><div class="head">IR</div></div>
+    </div>
+
+    <div class="dancer" style="--x:-208px; --y:112px; --d:74px; --c:#A889FF; --ink:#FFFFFF;">
+      <div class="base"></div>
+      <div class="billboard"><div class="column"></div><div class="head">YR</div></div>
+    </div>
+
+    <div class="dancer" style="--x:196px; --y:112px; --d:74px; --c:#C9FFBC;">
+      <div class="base"></div>
+      <div class="billboard"><div class="column"></div><div class="head">JY</div></div>
+    </div>
+  </div>
+
+  <span class="hint">Drag to orbit</span>
+
+  <div class="toggle" role="group" aria-label="View mode">
+    <button type="button" id="btn2d" aria-pressed="true">2D</button>
+    <button type="button" id="btn3d" aria-pressed="false">3D</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var btn2d = document.getElementById('btn2d');
+  var btn3d = document.getElementById('btn3d');
+
+  var TILT_3D = 58, YAW_3D = -18, LIFT_3D = 132;
+  var TILT_MIN = 12, TILT_MAX = 82;
+
+  var is3D = false;
+  var yaw = 0, tilt = 0;
+
+  function render() {
+    stage.style.setProperty('--yaw', yaw + 'deg');
+    stage.style.setProperty('--tilt', tilt + 'deg');
+  }
+
+  function setMode(on) {
+    is3D = on;
+    yaw  = on ? YAW_3D  : 0;
+    tilt = on ? TILT_3D : 0;
+    stage.style.setProperty('--lift', (on ? LIFT_3D : 0) + 'px');
+    stage.style.setProperty('--floor', on ? 1 : 0);
+    stage.classList.toggle('flat', !on);
+    if (!on) stage.classList.remove('touched');
+    btn2d.setAttribute('aria-pressed', String(!on));
+    btn3d.setAttribute('aria-pressed', String(on));
+    render();
+  }
+
+  btn2d.addEventListener('click', function () { setMode(false); });
+  btn3d.addEventListener('click', function () { setMode(true); });
+
+  /* drag to orbit — only meaningful once we're in 3D */
+  var dragging = false, lastX = 0, lastY = 0;
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (!is3D || e.target.closest('.toggle')) return;
+    dragging = true;
+    lastX = e.clientX; lastY = e.clientY;
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging', 'touched');
+  });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    yaw  += (e.clientX - lastX) * 0.4;
+    tilt  = Math.max(TILT_MIN, Math.min(TILT_MAX, tilt - (e.clientY - lastY) * 0.3));
+    lastX = e.clientX; lastY = e.clientY;
+    render();
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    stage.classList.remove('dragging');
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+
+  setMode(false);
+})();
+</script>
+
+</body>
+</html>

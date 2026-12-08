@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cuebit — A shared workspace for choreographers | Annette Y. Lee</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Cuebit is a collaborative timeline for K-pop production teams — branch, review, and approve choreography the way software teams ship code. A solo UX case study by Annette Y. Lee." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Borel&family=Roboto+Slab:wght@200;300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+<style>
+  :root{
+    /* Cuebit palette — stage dark, marker violet */
+    --ink:#0F0F0F;
+    --ink-raised:#171426;
+    --ink-line:rgba(237,234,250,.14);
+    --violet:#A889FF;        /* head director / master */
+    --violet-soft:#CBB8FF;
+    --mint:#C9FFBC;          /* choreographer / edit mode */
+    --pink:#FF62CB;          /* artist */
+    --cream:#EDEAFA;
+    --cream-soft:rgba(237,234,250,.66);
+    --cream-faint:rgba(237,234,250,.40);
+    /* dancer markers */
+    --m1:#F5E663; --m2:#3B9BF5; --m3:#FF62CB; --m4:#C9FFBC; --m5:#A889FF;
+
+    --font-display:"Roboto Slab", serif;
+    --font-script:"Borel", cursive;   /* name card only */
+    --font-body:"Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
+
+    --page:1160px;
+    --gutter:40px;
+    --measure:64ch;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  html,body{overflow-x:clip;}
+  body{
+    margin:0;background:var(--ink);color:var(--cream);
+    font-family:var(--font-body);font-weight:400;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--violet);outline-offset:4px;border-radius:4px;}
+
+  .wrap{max-width:var(--page);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
+
+  /* ============ top bar ============ */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:80;
+    padding-top:26px;padding-bottom:16px;
+    transition:background .3s ease, backdrop-filter .3s ease;
+  }
+  .topbar.scrolled{
+    background:rgba(15,15,15,.78);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;}
+  .back{display:inline-flex;align-items:center;gap:9px;font-size:15px;color:var(--cream-soft);text-decoration:none;transition:color .2s;}
+  .back:hover{color:var(--cream);}
+  .back svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .topbar .mark{width:34px;height:34px;border-radius:9px;display:block;object-fit:contain;}
+
+  /* ============ type ============ */
+  h1,h2,h3{font-family:var(--font-display);font-weight:300;margin:0;}
+  h2{font-size:clamp(34px,4.6vw,54px);font-weight:200;line-height:1.08;letter-spacing:-.022em;}
+  h3{font-size:23px;line-height:1.28;letter-spacing:-.005em;}
+  p{margin:0;}
+  .lede{font-size:18px;line-height:1.66;color:var(--cream-soft);max-width:var(--measure);}
+  .body-text{font-size:16.5px;line-height:1.78;color:var(--cream-soft);max-width:var(--measure);}
+  .body-text + .body-text{margin-top:20px;}
+  .body-text b{color:var(--cream);font-weight:600;}
+
+  section{padding-top:clamp(130px,15vw,232px);scroll-margin-top:104px;}
+  .section-head{margin-bottom:56px;}
+  .section-head h2{margin-bottom:22px;}
+
+  /* ============ hero ============ */
+  .hero{padding-top:150px;}
+  .hero h1{font-size:clamp(46px,6.5vw,80px);line-height:.95;letter-spacing:-.03em;font-weight:200;}
+  .tagline{
+    font-family:var(--font-display);font-weight:200;color:var(--violet);
+    font-size:clamp(21px,2.6vw,29px);line-height:1.4;letter-spacing:.03em;
+    margin-top:18px;display:block;
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);
+    gap:56px;align-items:center;margin-top:clamp(44px,5vw,72px);
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:30px;}
+  .chip{border:1px solid var(--ink-line);border-radius:999px;padding:6px 14px;font-size:13.5px;color:var(--cream-soft);}
+  .chip b{color:var(--cream);font-weight:500;}
+  .chip.status{border-color:rgba(168,137,255,.55);color:var(--violet-soft);}
+
+  /* a small formation, draggable and grid-snapping */
+  .formation{
+    position:relative;width:100%;aspect-ratio:4/3;
+    border:1px solid var(--ink-line);border-radius:20px;background:var(--ink-raised);
+    background-image:
+      linear-gradient(rgba(237,234,250,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(237,234,250,.05) 1px,transparent 1px);
+    /* 8 columns x 6 rows of cells */
+    background-size:12.5% 16.667%;
+    touch-action:none;overflow:hidden;
+  }
+  .formation .hint{
+    position:absolute;right:16px;top:14px;font-size:11.5px;color:var(--cream-faint);
+    transition:opacity .3s ease;pointer-events:none;
+  }
+  .formation.touched .hint{opacity:0;}
+  .formation .mark{
+    position:absolute;width:13%;aspect-ratio:1;border-radius:50%;
+    display:grid;place-items:center;font-size:clamp(11px,1.1vw,14px);font-weight:600;color:#15122A;
+    background:var(--c);
+    /* grid point = (gx/8, gy/6) of the box */
+    left:calc(var(--gx) * 12.5%);top:calc(var(--gy) * 16.667%);
+    transform:translate(-50%,-50%);
+    cursor:grab;touch-action:none;user-select:none;
+    transition:box-shadow .15s ease, transform .12s ease;
+  }
+  .formation .mark:hover{box-shadow:0 0 0 4px rgba(168,137,255,.22);}
+  .formation .mark:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(168,137,255,.5);}
+  .formation .mark.dragging{cursor:grabbing;box-shadow:0 0 0 5px rgba(168,137,255,.28);z-index:3;transition:none;}
+  .formation figcaption{
+    position:absolute;left:16px;bottom:14px;font-size:12px;color:var(--cream-faint);pointer-events:none;
+  }
+
+  /* ============ media + placeholders ============ */
+  .stage{width:100%;}
+  .caption{font-size:13.5px;color:var(--cream-faint);line-height:1.55;margin-top:12px;}
+  .shot{
+    width:100%;height:auto;display:block;border-radius:14px;
+    border:1px solid var(--ink-line);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  /* transparent annotated diagrams sit directly on the page — no frame */
+  .shot.bare{border:0;border-radius:0;box-shadow:none;}
+
+  /* SWAP: replace the whole .ph block with <img class="shot" src="images/…" alt="…"> */
+  .ph{
+    display:grid;place-items:center;text-align:center;gap:7px;
+    border:1.5px dashed rgba(168,137,255,.45);border-radius:18px;
+    background:repeating-linear-gradient(135deg,rgba(237,234,250,.022) 0 12px,rgba(237,234,250,.05) 12px 24px);
+    color:var(--cream-faint);padding:24px;
+  }
+  .ph .ph-label{font-size:13px;color:var(--violet-soft);}
+  .ph .ph-hint{font-size:11.5px;line-height:1.5;}
+  /* every media box on this page shares the app's capture ratio */
+  .ph.wide,.ph.pad{aspect-ratio:1400/906;}
+  .ph.video{border-color:rgba(203,184,255,.6);}
+  .ph.video .ph-label{color:var(--violet);}
+  .ph.priority{border-style:solid;border-color:rgba(168,137,255,.55);}
+
+  .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+  .duo figure{margin:0;}
+  .duo figcaption{margin-top:10px;font-size:13px;color:var(--cream-faint);line-height:1.5;}
+
+  /* ============ pull quote ============ */
+  .pull{
+    font-family:var(--font-display);font-weight:200;
+    font-size:clamp(26px,3.6vw,44px);line-height:1.26;letter-spacing:-.015em;
+    max-width:24ch;color:var(--cream);
+  }
+  .pull em{font-style:normal;color:var(--violet);}
+
+  /* ============ role cards ============ */
+  .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+  .role{background:var(--ink-raised);border:1px solid var(--ink-line);border-radius:18px;padding:24px 22px;}
+  .role .who{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .role .who i{width:12px;height:12px;border-radius:50%;flex:0 0 auto;}
+  .role:nth-child(1) .who i{background:var(--violet);}
+  .role:nth-child(2) .who i{background:var(--mint);}
+  .role:nth-child(3) .who i{background:var(--pink);}
+  .role:nth-child(1) .scope{color:var(--violet);}
+  .role:nth-child(2) .scope{color:var(--mint);}
+  .role:nth-child(3) .scope{color:var(--pink);}
+  .role h3{font-size:19px;}
+  .role .scope{font-size:12.5px;color:var(--violet-soft);margin-top:4px;}
+  .role p{font-size:15px;line-height:1.62;color:var(--cream-soft);margin-top:12px;}
+
+  /* ============ branch flow ============ */
+  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px;}
+  .step{
+    position:relative;background:var(--ink-raised);border:1px solid var(--ink-line);
+    border-radius:16px;padding:20px 18px;
+  }
+  .step + .step::before{
+    content:"";position:absolute;left:-14px;top:50%;width:14px;height:1px;
+    background:rgba(168,137,255,.6);
+  }
+  .step .n{font-size:12px;color:var(--violet);letter-spacing:.06em;}
+  .step h3{font-size:17px;margin:8px 0 8px;}
+  .step p{font-size:14px;line-height:1.6;color:var(--cream-soft);}
+  .step.ai{border-color:rgba(168,137,255,.45);}
+
+  /* ============ user journey ============ */
+  .journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+  .jstep{
+    position:relative;background:var(--ink-raised);border:1px solid var(--ink-line);
+    border-radius:16px;padding:18px 18px 20px;
+  }
+  .jstep + .jstep::before{
+    content:"";position:absolute;left:-14px;top:50%;width:14px;height:0;
+    border-top:1.5px dashed rgba(168,137,255,.6);
+  }
+  .jstep .lane{
+    display:inline-block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--cream-faint);border:1px solid var(--ink-line);border-radius:999px;
+    padding:3px 9px;margin-bottom:14px;
+  }
+  .jstep .lane.director{color:var(--violet);border-color:rgba(168,137,255,.5);}
+  .jstep .lane.choreo{color:var(--mint);border-color:rgba(201,255,188,.5);}
+  .jstep .jn{font-family:var(--font-display);font-size:13px;color:var(--cream-faint);}
+  .jstep h3{font-size:16px;margin:6px 0 8px;}
+  .jstep p{font-size:13.5px;line-height:1.55;color:var(--cream-soft);}
+
+  /* ============ feature rows ============ */
+  .feature{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);
+    gap:56px;align-items:center;padding-top:clamp(84px,9vw,140px);
+  }
+  .feature.flip{grid-template-columns:minmax(0,540px) minmax(0,1fr);}
+  .feature.flip .feature-copy{order:2;}
+  .feature.full{grid-template-columns:1fr;gap:34px;}
+  .feature-copy h3{font-size:clamp(26px,3vw,36px);font-weight:200;letter-spacing:-.015em;margin-bottom:18px;}
+  .feature-copy p{font-size:16.5px;line-height:1.7;color:var(--cream-soft);max-width:52ch;}
+  .feature-copy p + p{margin-top:14px;}
+  .feature-tag{display:inline-block;font-size:12.5px;letter-spacing:.05em;color:var(--violet);margin-bottom:12px;}
+  .feature.choreo .feature-tag{color:var(--mint);}
+  .feature.artist .feature-tag{color:var(--pink);}
+
+  .role-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--cream);}
+  .role-chip i{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}
+
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}
+  .preset{border:1px solid var(--ink-line);border-radius:8px;padding:5px 11px;font-size:12.5px;color:var(--cream-soft);}
+
+  /* ============ ai list ============ */
+  .ai-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px;}
+  .ai-item{border-top:2px solid var(--violet);padding-top:16px;}
+  .ai-item h3{font-size:17px;margin-bottom:8px;}
+  .ai-item p{font-size:14.5px;line-height:1.6;color:var(--cream-soft);}
+
+  /* ============ screens table ============ */
+  .screens{margin-top:8px;border-top:1px solid var(--ink-line);}
+  .srow{
+    display:grid;grid-template-columns:44px minmax(0,1fr) 130px 170px;
+    gap:20px;padding:16px 0;border-bottom:1px solid var(--ink-line);align-items:center;
+  }
+  .srow .idx{font-family:var(--font-display);font-size:14px;color:var(--cream-faint);}
+  .srow .name{font-size:15.5px;}
+  .srow .state{font-size:13px;color:var(--cream-faint);}
+  .srow .media{font-size:12.5px;color:var(--violet-soft);}
+  .srow.head{border-bottom-color:rgba(237,234,250,.28);}
+  .srow.head span{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--cream-faint);}
+  .flag{
+    display:inline-block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--violet);border:1px solid rgba(168,137,255,.5);border-radius:999px;
+    padding:2px 8px;margin-left:8px;
+  }
+
+  /* ============ gaps ============ */
+  /* ============ reflection ============ */
+  .draft-note{
+    display:inline-flex;align-items:center;gap:9px;
+    border:1px solid rgba(168,137,255,.5);border-radius:999px;
+    padding:7px 14px;font-size:13px;color:var(--violet-soft);margin-bottom:26px;
+  }
+  .draft-note i{width:7px;height:7px;border-radius:50%;background:var(--violet);flex:0 0 auto;}
+  .lesson{padding:30px 0;border-top:1px solid var(--ink-line);}
+  .lesson:last-of-type{border-bottom:1px solid var(--ink-line);}
+  .lesson h3{font-size:clamp(21px,2.3vw,27px);font-weight:200;margin-bottom:14px;letter-spacing:-.01em;}
+  .lesson p{font-size:16px;line-height:1.72;color:var(--cream-soft);max-width:70ch;}
+
+  .next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:44px;}
+  .next-item{border-left:2px solid var(--violet);padding:4px 0 4px 18px;}
+  .next-item:nth-child(2){border-left-color:var(--mint);}
+  .next-item:nth-child(3){border-left-color:var(--pink);}
+  .next-item h3{font-size:16.5px;margin-bottom:7px;}
+  .next-item p{font-size:14.5px;line-height:1.6;color:var(--cream-soft);}
+
+  .page-foot{
+    margin-top:clamp(100px,12vw,180px);border-top:1px solid var(--ink-line);
+    padding-top:44px;padding-bottom:80px;
+    display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+  }
+  .foot-link{display:inline-flex;align-items:center;gap:9px;font-size:16px;text-decoration:none;color:var(--cream);border-bottom:1px solid transparent;padding-bottom:2px;transition:border-color .2s;}
+  .foot-link:hover{border-bottom-color:var(--violet);}
+  .foot-link svg{width:15px;height:15px;stroke:var(--violet);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .page-foot .mail{font-size:15px;color:var(--cream-faint);text-decoration:none;}
+  .page-foot .mail:hover{color:var(--cream);}
+
+  /* ============ side nav ============ */
+  .sidenav{position:fixed;left:26px;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;}
+  .sidenav a{display:flex;align-items:center;gap:11px;padding:6px 0;font-size:12.5px;line-height:1.2;color:var(--cream-faint);text-decoration:none;transition:color .2s ease;}
+  .sidenav .tick{width:13px;height:1px;flex:0 0 auto;background:currentColor;transition:width .28s cubic-bezier(.2,.8,.3,1);}
+  .sidenav a:hover{color:var(--cream-soft);}
+  .sidenav a[aria-current="true"]{color:var(--violet);}
+  .sidenav a[aria-current="true"] .tick{width:28px;}
+  @media (max-width:1300px){ .sidenav{display:none;} }
+
+  /* ============ name card ============ */
+  .namecard{position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:100;width:min(400px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;}
+  .glass{
+    position:relative;background:rgba(32,28,52,.62);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 18px 50px rgba(0,0,0,.5);
+  }
+  .glass::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(150deg,
+      rgba(237,234,250,.58) 0%, rgba(237,234,250,.14) 28%,
+      rgba(237,234,250,.04) 52%, rgba(168,137,255,.24) 76%, rgba(168,137,255,.58) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+  }
+  .nc-pill{
+    display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;padding:7px 16px 7px 7px;
+    font-family:var(--font-body);font-size:17px;color:var(--cream);cursor:pointer;transform-origin:top center;
+    transition:opacity .18s ease,transform .22s ease,visibility .22s;
+  }
+  .namecard.open .nc-pill{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.9);}
+  .nc-pill .nc-hi{display:inline-flex;align-items:baseline;gap:.28em;line-height:1;}
+  .nc-pill .nc-name{font-family:var(--font-script);font-weight:400;font-size:1.02em;color:var(--violet);line-height:0;}
+  .nc-chevron{width:18px;height:18px;stroke:rgba(237,234,250,.7);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease;}
+  .namecard.open .nc-pill .nc-chevron{transform:rotate(180deg);}
+  .nc-ava{border-radius:50%;flex:0 0 auto;background-position:center;background-size:cover;background-repeat:no-repeat;border:2px solid var(--violet);}
+  .nc-ava.sm{width:32px;height:32px;background-image:url("profile-bw.png");}
+  .nc-ava.lg{width:80px;height:80px;background-image:url("profile-color.png");}
+  .nc-panel{
+    position:absolute;top:0;left:0;width:100%;min-height:272px;display:flex;flex-direction:column;
+    border-radius:28px;padding:18px 20px 20px;opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(-6px) scale(.94);transform-origin:top center;
+    transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.3,1),visibility .26s;
+  }
+  .namecard.open .nc-panel{opacity:1;visibility:visible;pointer-events:auto;transform:none;}
+  .nc-status{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(237,234,250,.62);}
+  .nc-status .dot{width:8px;height:8px;border-radius:50%;background:#7BE06A;box-shadow:0 0 8px rgba(123,224,106,.6);}
+  .nc-collapse{margin-left:auto;background:none;border:0;padding:2px;cursor:pointer;display:flex;}
+  .nc-collapse svg{width:18px;height:18px;stroke:rgba(237,234,250,.75);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .nc-id{display:flex;align-items:flex-end;gap:16px;margin-top:26px;}
+  .nc-id h3{font-family:var(--font-script);font-weight:400;color:var(--violet);font-size:29px;line-height:.78;margin:0;}
+  .nc-tags{display:flex;flex-wrap:nowrap;margin-top:3px;gap:7px;}
+  .nc-tag{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border:1px solid rgba(237,234,250,.35);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--cream);}
+  .nc-tag svg{width:11px;height:11px;stroke:var(--cream);fill:none;stroke-width:1.4;}
+  .nc-tag .gyt-logo{width:11px;height:11px;flex:0 0 auto;object-fit:contain;display:inline-block;}
+  .nc-bio{margin:14px 0 0 10px;font-size:12.5px;line-height:1.5;color:var(--cream);}
+  .nc-bio strong{font-weight:700;}
+  .nc-actions{display:flex;gap:9px;margin-top:auto;padding-top:16px;}
+  .nc-btn{display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;padding:11px 8px;font-family:var(--font-body);font-size:14px;color:#15122A;cursor:pointer;transition:filter .18s ease;text-decoration:none;}
+  .nc-btn:hover{filter:brightness(1.08);}
+  .nc-btn.primary{flex:1.15;background:var(--violet);color:#14112A;}
+  .nc-btn.secondary{flex:1;background:#CFC7E8;}
+  .nc-btn.square{flex:0 0 44px;background:#B4A9D6;}
+  .nc-btn.square svg{width:17px;height:17px;stroke:#15122A;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .nc-btn.square .ic-check{display:none;}
+  .nc-btn.square.copied .ic-share{display:none;}
+  .nc-btn.square.copied .ic-check{display:block;}
+
+  /* ============ plus menu ============ */
+  .fab{position:fixed;right:30px;bottom:30px;z-index:70;display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+  .fab-item{
+    display:inline-flex;align-items:center;justify-content:flex-end;gap:0;
+    width:46px;height:46px;padding:0;border-radius:999px;overflow:hidden;
+    background:rgba(23,20,38,.86);border:1px solid var(--ink-line);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    font-family:var(--font-body);font-size:14px;color:var(--cream);
+    text-decoration:none;cursor:pointer;white-space:nowrap;
+    opacity:0;visibility:hidden;transform:translateY(10px) scale(.96);
+    transition:opacity .2s ease, transform .26s cubic-bezier(.2,.8,.3,1),
+               visibility .26s, border-color .2s ease, background .2s ease,
+               width .26s cubic-bezier(.2,.8,.3,1), gap .26s ease;
+  }
+  .fab.open .fab-item{opacity:1;visibility:visible;transform:none;}
+  .fab.open .fab-item:nth-last-of-type(2){transition-delay:.04s;}
+  .fab.open .fab-item:nth-last-of-type(3){transition-delay:.08s;}
+  .fab-item .fab-label{max-width:0;opacity:0;overflow:hidden;transition:max-width .26s cubic-bezier(.2,.8,.3,1), opacity .18s ease;}
+  .fab-item:hover,.fab-item:focus-visible{width:var(--w);gap:9px;padding-left:16px;border-color:var(--violet);background:rgba(34,28,56,.92);}
+  .fab-item:hover .fab-label,.fab-item:focus-visible .fab-label{max-width:190px;opacity:1;}
+  .fab-item svg{width:16px;height:16px;flex:0 0 16px;margin-right:15px;stroke:var(--violet);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .fab-toggle{
+    width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;cursor:pointer;
+    background:rgba(23,20,38,.8);border:1px solid var(--ink-line);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 12px 34px rgba(0,0,0,.5);
+    transition:transform .3s cubic-bezier(.2,.8,.3,1), border-color .2s ease, background .2s ease;
+  }
+  .fab-toggle:hover{border-color:var(--violet);}
+  .fab.open .fab-toggle{transform:rotate(45deg);border-color:var(--violet);background:rgba(168,137,255,.18);}
+  .fab-toggle svg{width:22px;height:22px;stroke:var(--violet);fill:none;stroke-width:1.9;stroke-linecap:round;}
+
+  /* ============ responsive ============ */
+  @media (max-width:900px){
+    :root{--gutter:22px;}
+    .hero{padding-top:104px;}
+    .hero-grid{grid-template-columns:1fr;gap:34px;}
+    .roles,.ai-list{grid-template-columns:1fr;}
+    .flow{grid-template-columns:1fr;}
+    .journey{grid-template-columns:1fr;}
+    .jstep + .jstep::before{left:50%;top:-14px;width:0;height:14px;border-top:0;border-left:1.5px dashed rgba(168,137,255,.6);}
+    .step + .step::before{left:50%;top:-14px;width:1px;height:14px;}
+    .feature,.feature.flip{grid-template-columns:1fr;gap:32px;}
+    .feature.flip .feature-copy{order:0;}
+    .duo{grid-template-columns:1fr;}
+    .srow{grid-template-columns:32px minmax(0,1fr);gap:6px 14px;}
+    .srow .state,.srow .media{grid-column:2;}
+    .srow.head{display:none;}
+    .namecard{top:12px;}
+    .nc-pill{font-size:15px;}
+    .nc-ava.lg{width:66px;height:66px;}
+    .nc-id h3{font-size:25px;}
+    .nc-tags{flex-wrap:wrap;}
+    .nc-bio{font-size:12px;}
+    .fab{right:18px;bottom:18px;}
+    .page-foot{padding-bottom:60px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{animation:none!important;transition:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidenav" id="sidenav" aria-label="Sections of this case study">
+  <a href="#top"><span class="tick" aria-hidden="true"></span>Overview</a>
+  <a href="#problem"><span class="tick" aria-hidden="true"></span>Problem</a>
+  <a href="#research"><span class="tick" aria-hidden="true"></span>Research</a>
+  <a href="#design"><span class="tick" aria-hidden="true"></span>Design</a>
+  <a href="#next"><span class="tick" aria-hidden="true"></span>Reflection</a>
+</nav>
+
+<div class="namecard" id="namecard">
+  <button class="nc-pill glass" id="ncToggle" aria-expanded="false" aria-controls="ncPanel">
+    <span class="nc-ava sm" role="img" aria-label="Portrait of Annette"></span>
+    <span class="nc-hi">Hi, I'm <span class="nc-name">Annette!</span></span>
+    <svg class="nc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+
+  <div class="nc-panel glass" id="ncPanel">
+    <div class="nc-status">
+      <span class="dot"></span>
+      Open to new positions!
+      <button class="nc-collapse" id="ncCollapse" aria-label="Collapse card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="nc-id">
+      <span class="nc-ava lg" role="img" aria-label="Portrait of Annette"></span>
+      <div>
+        <h3>Annette Y. Lee</h3>
+        <div class="nc-tags">
+          <span class="nc-tag">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            Los Angeles
+          </span>
+          <span class="nc-tag">
+            <img class="gyt-logo" src="images/google_logo.webp" alt="" width="15" height="15">
+            Google Youth Advisor
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <p class="nc-bio">
+      <strong>Product &amp; Graphics, senior at CalArts.</strong><br>
+      Born in NewJersey, raised in Seoul and Frankfurt.<br>
+      Always curious about the world and ready to explore!
+    </p>
+
+    <div class="nc-actions">
+      <a class="nc-btn primary" href="mailto:annetteyounjilee@gmail.com">Contact me!</a>
+      <a class="nc-btn secondary" href="https://drive.google.com/file/d/1_UMbiY4OektqHOUeBPyBN-K2YTlQDhjQ/view?usp=sharing" target="_blank" rel="noopener">Read Resume</a>
+      <button class="nc-btn square" id="ncShare" aria-label="Copy portfolio link">
+        <svg class="ic-share" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+        <svg class="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      Back to list
+    </a>
+    <img class="mark" src="images/icon_cuebit.png" alt="Cuebit" width="34" height="34">
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="hero wrap" id="top">
+    <h1>Cuebit</h1>
+    <span class="tagline">cue + bit by bit</span>
+
+    <div class="hero-grid">
+      <div>
+        <p class="lede">
+          A collaborative timeline for K-pop production teams. Cuebit lets a head director, several
+          choreography teams, and the artists mark dancer formations against the same track — and
+          settle on one stage together, rather than three people solving it separately.
+        </p>
+        <div class="chips">
+          <span class="chip">Solo <b>UX design</b></span>
+          <span class="chip"><b>~4 weeks</b></span>
+          <span class="chip">Web &amp; desktop app</span>
+          <span class="chip">Figma</span>
+        </div>
+      </div>
+
+      <figure class="formation" id="formation" aria-label="Five draggable dancer marks on a stage grid. Drag a mark to move it; it snaps to the nearest grid point.">
+        <span class="hint">Drag the dancers ↝</span>
+        <div class="mark" style="--c:var(--m1);--gx:3;--gy:2;" tabindex="0" role="button" aria-label="Dancer SG">SG</div>
+        <div class="mark" style="--c:var(--m2);--gx:6;--gy:2;" tabindex="0" role="button" aria-label="Dancer WD">WD</div>
+        <div class="mark" style="--c:var(--m3);--gx:4;--gy:3;" tabindex="0" role="button" aria-label="Dancer IR">IR</div>
+        <div class="mark" style="--c:var(--m5);--gx:2;--gy:4;" tabindex="0" role="button" aria-label="Dancer YR">YR</div>
+        <div class="mark" style="--c:var(--m4);--gx:6;--gy:4;" tabindex="0" role="button" aria-label="Dancer JY">JY</div>
+        <figcaption>V-Shape — one cue, five marks.</figcaption>
+      </figure>
+    </div>
+
+    <div class="stage" style="margin-top:clamp(48px,6vw,84px);">
+      <img class="shot" src="images/cb_master_alltabs.jpg" alt="Cuebit master timeline with every panel open: branch list, formation grid, rehearsal video, waveform with per-team tracks, and master settings">
+      <p class="caption">
+        Master Timeline, every tab open. Branches on the left, formation and footage in the middle,
+        cast and crew on the right — all reading from one playhead.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ PROBLEM ============ -->
+  <section class="wrap" id="problem">
+    <div class="section-head">
+      <h2>Formation apps assume one choreographer, alone</h2>
+    </div>
+
+    <p class="body-text">
+      Choreographic, Choreoto, ArrangeUs, FORMI — every tool in this category is built for a single
+      person placing dots on a stage. That's a reasonable assumption for a dance teacher. It's the
+      wrong one for a comeback.
+    </p>
+    <p class="body-text">
+      A K-pop release runs through a head director, several outside choreography teams, and the
+      artists themselves, all working against a date that doesn't move. The tools don't hold that
+      shape. <b>There's no record of who changed what, no way to put two teams' drafts side by side
+      and approve one, and no connection between the rehearsal footage and the formation it was
+      supposed to follow</b> — those live in different apps entirely, so checking one against the
+      other means scrubbing two timelines by hand.
+    </p>
+
+    <div class="roles" style="margin-top:64px;">
+      <article class="role">
+        <div class="who"><i></i><div><h3>Head director</h3><div class="scope">In-house, at the agency</div></div></div>
+        <p>Hires the teams, holds the deadline, and has to decide whose version ships.</p>
+      </article>
+      <article class="role">
+        <div class="who"><i></i><div><h3>Choreography teams</h3><div class="scope">Outside, often several at once</div></div></div>
+        <p>Each responsible for a section, each working without sight of the others.</p>
+      </article>
+      <article class="role">
+        <div class="who"><i></i><div><h3>Artists</h3><div class="scope">The dancers themselves</div></div></div>
+        <p>Need to know where they stand and when it changed — and to flag what doesn't work.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ RESEARCH ============ -->
+  <section class="wrap" id="research">
+    <div class="section-head">
+      <h2>The editor is a solved problem. The workflow isn't.</h2>
+    </div>
+
+    <p class="body-text">
+      I audited four formation-planning apps and found the same feature set in all of them:
+      place points on a stage, sync to music, switch between 2D and 3D, animate the transition
+      between two formations. The craft is genuinely good and the category is crowded.
+    </p>
+    <p class="body-text">
+      <b>Not one of them supports more than one person.</b> No collaboration, no version history, no
+      approval. That's where the audit stopped being about features and started being about the
+      shape of the work.
+    </p>
+
+    <div style="margin-top:64px;">
+      <p class="pull">
+        If the editor is a commodity, the product has to be the <em>workflow between people.</em>
+      </p>
+    </div>
+
+    <p class="body-text" style="margin-top:64px;">
+      I tested that against one concrete scenario and designed the whole thing for it: an in-house
+      director at an agency hires three choreography teams to direct a girl group's comeback. Every
+      screen that follows is answering a question that scenario raises.
+    </p>
+  </section>
+
+  <!-- ============ DESIGN ============ -->
+  <section class="wrap" id="design">
+    <div class="section-head">
+      <h2>Branches, for choreography</h2>
+      <p class="lede">
+        One source of truth, three levels of permission, and a review step borrowed from software.
+      </p>
+    </div>
+
+    <!-- roles -->
+    <h3 style="margin-bottom:22px;">Who can touch what</h3>
+    <div class="roles">
+      <article class="role">
+        <div class="who"><i></i><div><h3>Head director</h3><div class="scope">Full edit + approval</div></div></div>
+        <p>Sees every branch, compares drafts, and is the only role that can write to the master timeline.</p>
+      </article>
+      <article class="role">
+        <div class="who"><i></i><div><h3>Choreographer</h3><div class="scope">Their section only</div></div></div>
+        <p>Full freedom inside their own branch, no ability to overwrite anyone else's work.</p>
+      </article>
+      <article class="role">
+        <div class="who"><i></i><div><h3>Artist</h3><div class="scope">View + comment</div></div></div>
+        <p>Can follow their own path through the whole song and leave notes, but never edits.</p>
+      </article>
+    </div>
+
+    <!-- user journey -->
+    <h3 style="margin:88px 0 10px;">One project, end to end</h3>
+    <p class="body-text" style="margin-bottom:34px;">
+      The branch model isn't an abstraction — it maps onto a sequence of real screens. This is the
+      path a comeback actually takes through Cuebit, and every stop is a section below.
+    </p>
+    <div class="journey">
+      <div class="jstep">
+        <span class="lane">Shared</span>
+        <span class="jn">01</span>
+        <h3>Dashboard</h3>
+        <p>Open a group, see the latest takes, and start a new project.</p>
+      </div>
+      <div class="jstep">
+        <span class="lane director">Director</span>
+        <span class="jn">02</span>
+        <h3>Setup &amp; master settings</h3>
+        <p>Upload the track, confirm the AI section tags, cast the stage.</p>
+      </div>
+      <div class="jstep">
+        <span class="lane choreo">Choreographer</span>
+        <span class="jn">03</span>
+        <h3>Branch &amp; edit</h3>
+        <p>Each team drafts in its own branch, then hits Submit.</p>
+      </div>
+      <div class="jstep">
+        <span class="lane director">Director</span>
+        <span class="jn">04</span>
+        <h3>Review on the master timeline</h3>
+        <p>Compare drafts against the same bars, approve one, and it's recorded.</p>
+      </div>
+    </div>
+    <p class="body-text" style="margin-top:22px;font-size:15px;color:var(--cream-faint);">
+      AI sits underneath steps 02 and 04 — tagging the song and flagging path conflicts — but never
+      makes the call. That boundary gets its own section at the end.
+    </p>
+
+    <!-- master timeline -->
+    <div class="feature full">
+      <div class="feature-copy">
+        <span class="feature-tag">Head director view</span>
+        <h3>Master Timeline</h3>
+        <p>
+          Song structure is auto-tagged into Intro, Verse, Chorus, and Bridge, then confirmed by the
+          director. Formation, video, and cast panels sit side by side and all read from a single
+          playhead, so scrubbing the waveform moves everything at once.
+        </p>
+        <p>
+          Under the waveform, Master sits above one track per team — LACHICA, BEBE, Babyzoo — so the
+          director can see every draft against the same bars, toggle each one's visibility, and spot
+          the conflict warnings before opening anything. Video comparison mode then runs two teams'
+          footage side by side at the same timecode, which is the moment the whole premise pays off.
+        </p>
+      </div>
+
+      <div class="stage">
+        <img class="shot bare" src="images/cb_master_anno.png" alt="Master timeline annotated: side tab and branch list, music section tags, keyframe legend, dual screen tile, and master settings for casting roles and setting artists">
+        <div class="duo" style="margin-top:18px;">
+          <figure>
+            <img class="shot" src="images/cb_master_alltabs.jpg" alt="Master timeline with the branch panel open, showing LACHICA, BEBE and Babyzoo as branches">
+            <figcaption>All tabs — the branch list names who is drafting what.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="images/cb_master_hidden.jpg" alt="Master timeline with the side tab collapsed, giving the formation grid and video more room">
+            <figcaption>Side tab hidden, when the stage needs the whole screen.</figcaption>
+          </figure>
+        </div>
+        <figure style="margin:18px 0 0;">
+          <img class="shot" src="images/cb_compare.jpg" alt="Video comparison mode: two rehearsal takes playing side by side above one shared waveform and timeline">
+          <figcaption class="caption">Comparison mode — two teams' footage, one playhead, judged at the same timecode.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- comments on keyframes -->
+    <div class="feature full">
+      <div class="feature-copy">
+        <span class="feature-tag">On the master timeline</span>
+        <h3>Leave a note on any keyframe</h3>
+        <p>
+          Feedback belongs on the exact beat it's about, not in a separate thread. Click a keyframe
+          and a comment box opens pinned to that point in the song; anyone with access to the project
+          can read it there, at the timecode it refers to.
+        </p>
+        <p>
+          A commented keyframe carries a small dot in the commenter's role colour, so a director
+          scrubbing the timeline can see at a glance who flagged what — <span class="role-chip"><i style="background:var(--violet)"></i>director</span>, <span class="role-chip"><i style="background:var(--mint)"></i>choreographer</span>, or <span class="role-chip"><i style="background:var(--pink)"></i>artist</span> — before opening a single note.
+        </p>
+      </div>
+
+      <div class="stage">
+        <div class="duo">
+          <figure>
+            <img class="shot" src="images/cb_comment_type.jpg" alt="Leaving a comment: a 'Leave your comment' box pinned to a keyframe, with green answered dots carrying small role-coloured markers">
+            <figcaption>Click a keyframe, type a note — it stays pinned to that beat.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="images/cb_comment_view.jpg" alt="Viewing a comment: Irene's note 'Our lyrics changed in this part. Can we change the gesture and formation according to that?' above a keyframe marked with a pink artist dot">
+            <figcaption>Reading one back — the artist's pink dot marks the keyframe it's tied to.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- edit mode -->
+    <div class="feature full choreo">
+      <div class="feature-copy">
+        <span class="feature-tag">Choreographer view</span>
+        <h3>Branch / Edit mode</h3>
+        <p>
+          A choreographer never starts from a blank stage. A row of formation presets drops a
+          starting shape onto the grid in one tap, and from there every mark is dragged directly
+          into its real position. It turns the hardest part of a blank canvas — the first move —
+          into a choice from a menu.
+        </p>
+        <div class="presets">
+          <span class="preset">V-Shape</span><span class="preset">R-Diagonal</span>
+          <span class="preset">L-Diagonal</span><span class="preset">Circle</span>
+          <span class="preset">M-Shape</span><span class="preset">W-Shape</span>
+          <span class="preset">Straight</span><span class="preset">Eleven</span>
+        </div>
+        <p style="margin-top:20px;">
+          <b>Lyrics mode</b> swaps the waveform for synced lyrics, so tapping a line jumps the
+          playhead the way a music app does. <b>3D mode</b> takes the same formation data and lets
+          you orbit the stage, since a flat grid can only say so much about where bodies actually
+          stand.
+        </p>
+        <p>
+          A take doesn't have to start with a marked formation, either. <b>New Take</b> opens a
+          method chooser first — film it, start from a preset, or hand-mark on the grid — rather than
+          assuming a camera. <b>Filming mode</b> is the video route: pick a section, get a 3-2-1
+          countdown, and record in-app against the registered track, with each attempt dropping into
+          a running filmstrip. Every take is nameable and searchable rather than auto-numbered, and
+          the Takes panel filters by Filmed, Handbuilt, or Submitted — so half a session's work never
+          touching a camera is a first-class case, not an afterthought.
+        </p>
+      </div>
+
+      <div class="stage">
+        <img class="shot bare" src="images/cb_edit_anno.png" alt="Edit mode annotated: formation edit space, preset formation buttons, viewing modes, Submit to master timeline, Takes tab, take filters, and the resizable divider">
+        <div class="duo" style="margin-top:18px;">
+          <figure>
+            <video class="shot" src="images/cb_edit_basic.mp4" poster="images/cb_edit_basic_poster.jpg"
+                   autoplay muted loop playsinline preload="metadata"
+                   aria-label="Choosing a preset formation, then dragging the marks into place on the stage grid"></video>
+            <figcaption>Basic layout — pick a preset, then drag each mark where it belongs.</figcaption>
+          </figure>
+          <figure>
+            <video class="shot" src="images/cb_edit_lyrics.mp4" poster="images/cb_edit_lyrics_poster.jpg"
+                   autoplay muted loop playsinline preload="metadata"
+                   aria-label="Lyrics mode: synced lyrics under the waveform, tapping a line moves the playhead"></video>
+            <figcaption>Lyrics mode — tap a line to jump the playhead there.</figcaption>
+          </figure>
+          <figure>
+            <video class="shot" src="images/cb_edit_3d.mp4" poster="images/cb_edit_3d_poster.jpg"
+                   autoplay muted loop playsinline preload="metadata"
+                   aria-label="3D mode: the stage tilts back and the dancer marks rise, then the view orbits"></video>
+            <figcaption>3D mode. A still can't show what this does, so it has to move.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="images/cb_edit_film.jpg" alt="Film New Take window: a dancer mid-countdown at 3, a drafts filmstrip below, section tabs and synced lyrics underneath">
+            <figcaption>Filming mode — countdown running, earlier drafts waiting in the filmstrip.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div class="feature full">
+      <div class="feature-copy">
+        <span class="feature-tag">Scope</span>
+        <h3>AI does three things, and none of them is choreography</h3>
+        <p>
+          Every suggestion needs a human approval before it's applied. The boundary is the point:
+          this is a tool for people whose creative authorship <em>is</em> the product, and it shows
+          up at two specific moments — the start of a project and the review of a draft.
+        </p>
+      </div>
+
+      <div class="ai-list">
+        <div class="ai-item">
+          <h3>Tag the song</h3>
+          <p>On a new project, AI proposes the Intro / Verse / Chorus structure from the uploaded track; the director confirms or corrects it before anyone marks a formation.</p>
+        </div>
+        <div class="ai-item">
+          <h3>Read the footage</h3>
+          <p>Extract poses from a video take and generate formation keyframes from them, so a filmed draft becomes editable marks.</p>
+        </div>
+        <div class="ai-item">
+          <h3>Flag collisions</h3>
+          <p>Check a draft's paths against the master timeline and surface conflicts as warnings on the track, before the director opens anything.</p>
+        </div>
+      </div>
+
+      <div class="stage" style="margin-top:40px;">
+        <div class="duo">
+          <figure>
+            <img class="shot" src="images/cb_ai_tag.jpg" alt="Edit Music dialog: the waveform auto-tagged into song sections, with a badge reading 'Song structure auto-tagged by Cuebit AI' and section tabs below">
+            <figcaption>Day zero — AI proposes the song structure, the director confirms it. That structure becomes the shared vocabulary for everything after.</figcaption>
+          </figure>
+          <figure>
+            <img class="shot" src="images/cb_ai_collision.jpg" alt="A collision warning on a team's track: a glowing triangle with a tooltip reading 'There's a collision detected! Move to keyframe'">
+            <figcaption>A flagged collision — surfaced on the track as a warning, for a human to judge.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div style="margin-top:56px;">
+        <p class="pull">AI proposes. <em>People decide.</em></p>
+      </div>
+    </div>
+
+    <!-- dashboards -->
+    <div class="feature full">
+      <div class="feature-copy">
+        <span class="feature-tag">Getting in</span>
+        <h3>Dashboards</h3>
+        <p>
+          Home surfaces recent projects, activity ("LACHICA uploaded a New Take!"), and every group
+          you belong to. The group dashboard scopes the same pattern down to one crew, with its own
+          directory and project list.
+        </p>
+        <p>
+          Every project in Recents is previewed as its own formation rather than a file name or a
+          cover image — so the thing you recognise a project by is the shape the dancers make in it.
+        </p>
+      </div>
+      <div class="duo">
+        <figure>
+          <img class="shot" src="images/cb_home.jpg" alt="Cuebit home dashboard: a new take, notifications, a directory of crews, and recent projects shown as formation thumbnails">
+          <figcaption>Home — the latest take, notifications, and every project you can get back into.</figcaption>
+        </figure>
+        <figure>
+          <img class="shot" src="images/cb_group.jpg" alt="Cuebit group dashboard for RedVelvet: member directory, direct messages, and the group's recent projects">
+          <figcaption>Group — one crew's directory, its messages, and its own recent work.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- screen inventory -->
+    <h3 style="margin:110px 0 22px;">Every screen in the set</h3>
+    <div class="screens">
+      <div class="srow head"><span>#</span><span>Screen</span><span>View</span><span>Media</span></div>
+      <div class="srow"><span class="idx">01</span><span class="name">Home dashboard</span><span class="state">Shared</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">02</span><span class="name">Group dashboard</span><span class="state">Shared</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">03</span><span class="name">New project setup — song tagging</span><span class="state">Director</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">04</span><span class="name">Master Timeline — All Tabs</span><span class="state">Director</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">05</span><span class="name">Master Timeline — Side tab hidden</span><span class="state">Director</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">06</span><span class="name">Master Timeline — Video comparison</span><span class="state">Director</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">07</span><span class="name">Keyframe comments</span><span class="state">Shared</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">08</span><span class="name">Edit mode — Basic layout &amp; presets</span><span class="state">Choreographer</span><span class="media">Video</span></div>
+      <div class="srow"><span class="idx">09</span><span class="name">Edit mode — Lyrics mode</span><span class="state">Choreographer</span><span class="media">Video</span></div>
+      <div class="srow"><span class="idx">10</span><span class="name">Edit mode — 3D mode</span><span class="state">Choreographer</span><span class="media">Video</span></div>
+      <div class="srow"><span class="idx">11</span><span class="name">Filming mode &amp; New Take</span><span class="state">Choreographer</span><span class="media">Image</span></div>
+      <div class="srow"><span class="idx">12</span><span class="name">Review &amp; approval</span><span class="state">Director</span><span class="media">In progress</span></div>
+    </div>
+  </section>
+
+  <!-- ============ REFLECTION ============ -->
+  <section class="wrap" id="next">
+    <div class="section-head">
+      <span class="draft-note"><i></i>Draft — to be rewritten once the screen set is finished</span>
+      <h2>What's clear so far</h2>
+    </div>
+
+    <div class="lesson">
+      <h3>The hard part was hiding the model, not building it</h3>
+      <p>
+        Branches, approvals, and permissions are a familiar structure if you've used Figma or Git,
+        and completely foreign if you haven't. A choreographer shouldn't need either reference to
+        understand their own screen. Most of the design time went into translating that model into
+        something legible at a glance — your own copy of the song, and a Submit button — rather than
+        into the model itself.
+      </p>
+    </div>
+
+    <div class="lesson">
+      <h3>AI's scope kept narrowing, and that was the right direction</h3>
+      <p>
+        Early on I considered having it recommend formations outright. I landed somewhere much
+        stricter: tag the song at setup, read the footage, flag path collisions at review, and
+        nothing else. The users here are people whose creative authorship is the product they sell.
+        A tool that offers to do the authoring is solving a problem they don't have, and taking away
+        the one they're paid for.
+      </p>
+    </div>
+
+    <div class="lesson">
+      <h3>Scope was cut on purpose, and it shows in one place</h3>
+      <p>
+        Four weeks, working alone, meant choosing two flows to take all the way: head director and
+        choreographer. The artist experience exists in principle — permissions, a personal-path view
+        — but it hasn't been drawn to the same level of detail, and I'd rather say that than imply
+        the whole system is equally resolved.
+      </p>
+    </div>
+
+    <div class="next">
+      <div class="next-item">
+        <h3>Validate with a real crew</h3>
+        <p>None of this has been in front of an actual choreography team yet. That's the next thing, not a later thing.</p>
+      </div>
+      <div class="next-item">
+        <h3>Stress-test the branch model</h3>
+        <p>It holds for three teams. Five or more working in parallel is where the approval flow would start to strain.</p>
+      </div>
+      <div class="next-item">
+        <h3>Take the artist view further</h3>
+        <p>Permissions and a personal-path view exist in principle, but the dancer's own screens deserve the same detail as the other two roles.</p>
+      </div>
+    </div>
+
+    <div class="page-foot">
+      <a class="foot-link" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+        Back to all work
+      </a>
+      <a class="mail" href="mailto:annetteyounjilee@gmail.com">annetteyounjilee@gmail.com</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Floating menu -->
+<div class="fab" id="fab">
+  <a class="fab-item" href="index.html#mlb" tabindex="-1" aria-label="Previous project">
+    <span class="fab-label">Previous project</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </a>
+  <a class="fab-item" href="tsummit.html" tabindex="-1" aria-label="Next project">
+    <span class="fab-label">Next project</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </a>
+  <button class="fab-item" id="fabTop" type="button" tabindex="-1" aria-label="Back to top">
+    <span class="fab-label">Back to top</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+  <button class="fab-toggle" id="fabToggle" type="button" aria-expanded="false" aria-label="Open page menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+  </button>
+</div>
+
+<script>
+  /* Interactive formation — drag the marks, snap to grid intersections */
+  (function () {
+    var stage = document.getElementById('formation');
+    if (!stage) return;
+    var COLS = 8, ROWS = 6;
+    var active = null;
+
+    function snap(mark, clientX, clientY) {
+      var r = stage.getBoundingClientRect();
+      var gx = Math.round(((clientX - r.left) / r.width) * COLS);
+      var gy = Math.round(((clientY - r.top) / r.height) * ROWS);
+      gx = Math.max(0, Math.min(COLS, gx));
+      gy = Math.max(0, Math.min(ROWS, gy));
+      mark.style.setProperty('--gx', gx);
+      mark.style.setProperty('--gy', gy);
+    }
+
+    stage.querySelectorAll('.mark').forEach(function (mark) {
+      mark.addEventListener('pointerdown', function (e) {
+        active = mark;
+        mark.classList.add('dragging');
+        mark.setPointerCapture(e.pointerId);
+        stage.classList.add('touched');
+        e.preventDefault();
+      });
+      mark.addEventListener('pointermove', function (e) {
+        if (active === mark) snap(mark, e.clientX, e.clientY);
+      });
+      function end() {
+        if (active === mark) { mark.classList.remove('dragging'); active = null; }
+      }
+      mark.addEventListener('pointerup', end);
+      mark.addEventListener('pointercancel', end);
+
+      /* keyboard: arrow keys nudge by one grid point */
+      mark.addEventListener('keydown', function (e) {
+        var gx = Number(mark.style.getPropertyValue('--gx'));
+        var gy = Number(mark.style.getPropertyValue('--gy'));
+        var moved = true;
+        if (e.key === 'ArrowLeft') gx = Math.max(0, gx - 1);
+        else if (e.key === 'ArrowRight') gx = Math.min(COLS, gx + 1);
+        else if (e.key === 'ArrowUp') gy = Math.max(0, gy - 1);
+        else if (e.key === 'ArrowDown') gy = Math.min(ROWS, gy + 1);
+        else moved = false;
+        if (moved) {
+          e.preventDefault();
+          mark.style.setProperty('--gx', gx);
+          mark.style.setProperty('--gy', gy);
+          stage.classList.add('touched');
+        }
+      });
+    });
+  })();
+
+  /* Foldable name card */
+  (function () {
+    var card = document.getElementById('namecard');
+    var toggle = document.getElementById('ncToggle');
+    var collapse = document.getElementById('ncCollapse');
+
+    function setOpen(open) {
+      card.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!card.classList.contains('open')); });
+    collapse.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('click', function (e) { if (!card.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+    var share = document.getElementById('ncShare');
+    share.addEventListener('click', function () {
+      /* the portfolio's own address, not whichever page we're on */
+      var url = new URL('.', location.href).href;
+      function done() {
+        share.classList.add('copied');
+        setTimeout(function () { share.classList.remove('copied'); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function () {});
+      }
+    });
+  })();
+
+  /* Side nav — mark the section currently in view */
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.sidenav a'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+
+    var targets = [];
+    links.forEach(function (link) {
+      var el = document.querySelector(link.getAttribute('href'));
+      if (el) targets.push(el);
+    });
+
+    function setCurrent(id) {
+      links.forEach(function (link) {
+        link.setAttribute('aria-current', String(link.getAttribute('href') === '#' + id));
+      });
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { if (entry.isIntersecting) setCurrent(entry.target.id); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+
+    targets.forEach(function (el) { io.observe(el); });
+    setCurrent('top');
+  })();
+
+  /* Top bar background */
+  (function () {
+    var topbar = document.getElementById('topbar');
+    var ticking = false;
+    function update() {
+      topbar.classList.toggle('scrolled', (window.scrollY || window.pageYOffset) > 40);
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  })();
+
+  /* Floating plus menu */
+  (function () {
+    var fab = document.getElementById('fab');
+    var toggle = document.getElementById('fabToggle');
+    var topBtn = document.getElementById('fabTop');
+    var items = fab.querySelectorAll('.fab-item');
+
+    function measure() {
+      items.forEach(function (el) {
+        var label = el.querySelector('.fab-label');
+        if (label) el.style.setProperty('--w', (label.scrollWidth + 58) + 'px');
+      });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    measure();
+
+    function setOpen(open) {
+      fab.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close page menu' : 'Open page menu');
+      items.forEach(function (el) { el.tabIndex = open ? 0 : -1; });
+    }
+
+    toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!fab.classList.contains('open')); });
+    topBtn.addEventListener('click', function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      setOpen(false);
+    });
+    document.addEventListener('click', function (e) { if (!fab.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && fab.classList.contains('open')) { setOpen(false); toggle.focus(); }
+    });
+  })();
+</script>
+
+</body>
+</html>

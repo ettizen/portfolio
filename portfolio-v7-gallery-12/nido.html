@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NiDO — Your Audio Sanctuary | Annette Y. Lee</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="NiDO is an audio wellness app that lets you build your own soundscape and breathe inside it. A solo UX/UI case study by Annette Y. Lee." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Borel&family=Roboto+Slab:wght@200;300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+<style>
+  :root{
+    /* NiDO palette — dusk, not clinical */
+    --ink:#0F0F0F;
+    --ink-raised:#171310;      /* warm-shifted surface */
+    --ink-line:rgba(246,241,232,.14);
+    --amber:#E8855A;
+    --ember:#C9552F;           /* deep end of the amber gradient */
+    --violet:#9B7FD4;
+    --cream:#F6F1E8;
+    --cream-soft:rgba(246,241,232,.66);
+    --cream-faint:rgba(246,241,232,.40);
+
+    --font-display:"Roboto Slab", serif;
+    --font-script:"Borel", cursive;   /* name card only */
+    --font-body:"Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
+
+    --page:1160px;
+    --gutter:40px;
+    --measure:64ch;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--ink);color:var(--cream);
+    font-family:var(--font-body);font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  html,body{overflow-x:clip;}
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:4px;}
+
+  .wrap{max-width:var(--page);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);}
+
+  /* ============ top bar ============ */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:80;
+    padding-top:26px;padding-bottom:16px;
+    transition:background .3s ease, backdrop-filter .3s ease;
+  }
+  .topbar.scrolled{
+    background:rgba(15,15,15,.78);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;}
+  .back{display:inline-flex;align-items:center;gap:9px;font-size:15px;color:var(--cream-soft);text-decoration:none;transition:color .2s;}
+  .back:hover{color:var(--cream);}
+  .back svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .topbar .mark{width:34px;height:34px;border-radius:9px;display:block;object-fit:contain;}
+
+  /* ============ type scale ============ */
+  h1,h2,h3{font-family:var(--font-display);font-weight:300;margin:0;}
+  h2{font-size:clamp(34px,4.6vw,54px);font-weight:200;line-height:1.08;letter-spacing:-.022em;}
+  h3{font-size:23px;line-height:1.28;letter-spacing:-.005em;}
+  p{margin:0;}
+  .lede{font-size:18px;line-height:1.66;color:var(--cream-soft);max-width:var(--measure);}
+  .body-text{font-size:16.5px;line-height:1.78;color:var(--cream-soft);max-width:var(--measure);}
+  .body-text + .body-text{margin-top:20px;}
+  .body-text b{color:var(--cream);font-weight:600;}
+
+  section{padding-top:clamp(130px,15vw,232px);}
+  .section-head{margin-bottom:56px;}
+  .section-head h2{margin-bottom:22px;}
+
+  /* ============ hero ============ */
+  .hero{padding-top:150px;}
+  .title-film{
+    width:100%;border-radius:24px;overflow:hidden;
+    background:#0C0A09;border:1px solid var(--ink-line);
+    box-shadow:0 30px 80px rgba(0,0,0,.55);
+    cursor:pointer;
+  }
+  .title-film video{width:100%;height:auto;display:block;}
+
+  .hero-grid{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);
+    gap:60px;align-items:center;margin-top:clamp(48px,6vw,84px);
+  }
+  .hero h1{
+    font-size:clamp(46px,6.5vw,80px);line-height:.95;letter-spacing:-.03em;
+    font-weight:200;
+  }
+  .hero-shots{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  .bezel{
+    border:7px solid #100D0B;border-radius:42px;background:#100D0B;
+    box-shadow:0 0 0 1px rgba(246,241,232,.16), 0 20px 46px rgba(0,0,0,.55);
+    overflow:hidden;
+  }
+  .bezel img{width:100%;height:auto;display:block;border-radius:35px;}
+  .hero-shots .bezel:last-child{margin-top:34px;}
+  .tagline{
+    font-family:var(--font-display);font-weight:200;color:var(--amber);
+    font-size:clamp(21px,2.6vw,29px);line-height:1.4;letter-spacing:.055em;
+    margin-top:18px;display:block;
+  }
+  .hero .lede{margin-top:28px;}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:30px;}
+  .chip{
+    border:1px solid var(--ink-line);border-radius:999px;
+    padding:6px 14px;font-size:13.5px;color:var(--cream-soft);
+  }
+  .chip b{color:var(--cream);font-weight:500;}
+
+  /* ============ pull quote ============ */
+  .pull{
+    font-family:var(--font-display);font-weight:200;
+    font-size:clamp(26px,3.6vw,42px);line-height:1.3;letter-spacing:-.01em;
+    max-width:20ch;color:var(--cream);
+  }
+  .pull em{font-style:normal;color:var(--amber);}
+
+  /* ============ competitive analysis ============ */
+  .compare{border-top:1px solid var(--ink-line);margin-top:8px;}
+  .row{
+    display:grid;grid-template-columns:180px minmax(0,1fr) minmax(0,1fr);
+    gap:28px;padding:22px 0;border-bottom:1px solid var(--ink-line);
+    align-items:center;
+  }
+  .row .app{
+    font-family:var(--font-display);font-size:20px;font-weight:300;
+    display:flex;align-items:center;gap:11px;line-height:1.3;
+  }
+  .row .app img{
+    width:26px;height:26px;flex:0 0 auto;border-radius:7px;
+    object-fit:cover;background:rgba(246,241,232,.06);
+    border:1px solid rgba(246,241,232,.12);
+  }
+  .row .what,.row .gap{font-size:15.5px;line-height:1.6;color:var(--cream-soft);}
+  .row .gap{color:var(--cream-faint);}
+  .row.is-nido{
+    background:linear-gradient(90deg,rgba(232,133,90,.11),rgba(232,133,90,0) 68%);
+    border-bottom-color:rgba(232,133,90,.4);
+    margin-inline:-18px;padding-inline:18px;border-radius:10px;
+  }
+  .row.is-nido .app{color:var(--amber);}
+  .row.is-nido .what{color:var(--cream);}
+  .row.is-nido .gap{color:var(--amber);}
+  .insight{margin-top:40px;}
+
+  /* ============ personas ============ */
+  .personas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;}
+  .persona{
+    background:var(--ink-raised);border:1px solid var(--ink-line);
+    border-radius:22px;padding:28px 26px;
+  }
+  .persona-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+  .persona-face{
+    width:58px;height:58px;border-radius:50%;flex:0 0 auto;
+    object-fit:cover;display:block;
+    border:1px solid var(--ink-line);
+  }
+  .persona.b .persona-face{border-color:rgba(155,127,212,.5);}
+  .persona.a .persona-face{border-color:rgba(232,133,90,.5);}
+  .persona-head h3{font-size:21px;}
+  .persona-head .who{font-size:13.5px;color:var(--cream-faint);margin-top:3px;}
+  .persona p{font-size:15.5px;line-height:1.65;color:var(--cream-soft);}
+  .goals{margin:18px 0 0;padding:0;list-style:none;}
+  .goals li{
+    font-size:14.5px;line-height:1.55;color:var(--cream-soft);
+    padding-left:18px;position:relative;margin-top:9px;
+  }
+  .goals li::before{
+    content:"";position:absolute;left:0;top:.55em;
+    width:6px;height:6px;border-radius:50%;background:var(--amber);
+  }
+  .persona.b .goals li::before{background:var(--violet);}
+
+  /* ============ principles ============ */
+  .principle{
+    display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);
+    gap:36px;padding:26px 0;border-top:1px solid var(--ink-line);
+  }
+  .principle:last-child{border-bottom:1px solid var(--ink-line);}
+  .principle h3{font-size:21px;line-height:1.35;}
+  .principle p{font-size:16px;line-height:1.68;color:var(--cream-soft);}
+
+  /* ============ features ============ */
+  .feature{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);
+    gap:60px;align-items:center;
+    padding-top:clamp(84px,9vw,140px);
+  }
+  /* flipped rows put the media first, so the column widths swap with them */
+  .feature.flip{grid-template-columns:minmax(0,420px) minmax(0,1fr);}
+  .feature.flip .feature-copy{order:2;}
+  .feature.nest{grid-template-columns:minmax(0,1fr) minmax(0,470px);}
+  .feature.flip.nest{grid-template-columns:minmax(0,470px) minmax(0,1fr);}
+
+  .nest-media{display:grid;grid-template-columns:1fr 2fr;gap:16px;align-items:center;}
+  .nest-stills{display:grid;gap:14px;}
+  .bezel video,.bezel img{width:100%;height:auto;display:block;border-radius:35px;}
+  .bezel.sm{border-width:5px;border-radius:28px;}
+  .bezel.sm img{border-radius:23px;}
+  .feature-copy h3{font-size:clamp(26px,3vw,36px);font-weight:200;letter-spacing:-.015em;margin-bottom:18px;}
+  .feature-copy p{font-size:16.5px;line-height:1.7;color:var(--cream-soft);max-width:52ch;}
+  .feature-tag{
+    display:inline-block;font-size:12.5px;letter-spacing:.05em;
+    color:var(--amber);margin-bottom:12px;
+  }
+  .feature.violet .feature-tag{color:var(--violet);}
+
+  /* ============ image placeholders ============ */
+  /* SWAP: replace the whole .ph block with <img class="ph-img" src="images/…" alt="…"> */
+  .ph{
+    display:grid;place-items:center;text-align:center;gap:6px;
+    border:1.5px dashed rgba(232,133,90,.42);border-radius:20px;
+    background:
+      repeating-linear-gradient(135deg,rgba(246,241,232,.022) 0 12px,rgba(246,241,232,.05) 12px 24px);
+    color:var(--cream-faint);padding:24px;
+  }
+  .ph .ph-label{font-size:13.5px;color:var(--amber);}
+  .ph .ph-hint{font-size:11.5px;}
+  .ph.screen{aspect-ratio:9/19.5;border-radius:30px;}
+  .ph.wide{aspect-ratio:16/10;}
+  .ph-img{width:100%;height:auto;display:block;border-radius:20px;}
+
+  .frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px;}
+  .frame-note{font-size:13px;color:var(--cream-faint);margin-top:10px;text-align:center;}
+
+  /* ============ breathing demo ============ */
+  .breath{
+    display:flex;align-items:center;gap:22px;margin-top:26px;
+    padding:18px 20px;border:1px solid var(--ink-line);border-radius:18px;
+    background:var(--ink-raised);max-width:400px;
+  }
+  .ring{
+    width:72px;height:72px;flex:0 0 auto;
+    background:url("images/breathe_orb.png") center/contain no-repeat;
+  }
+  .breath.playing .ring{animation:breathe 9.5s ease-in-out infinite;}
+  @keyframes breathe{
+    0%,100%{transform:scale(.82);opacity:.55;}
+    42%{transform:scale(1.16);opacity:1;}
+    58%{transform:scale(1.16);opacity:1;}
+  }
+  .breath-btn{
+    background:none;border:1px solid rgba(155,127,212,.5);color:var(--cream);
+    font-family:var(--font-body);font-size:14px;border-radius:999px;
+    padding:9px 18px;cursor:pointer;transition:background .2s,border-color .2s;
+  }
+  .breath-btn:hover{background:rgba(155,127,212,.16);}
+  .breath-copy{font-size:13px;color:var(--cream-faint);margin-top:8px;line-height:1.5;}
+
+  /* ============ visual system ============ */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:34px;}
+  .swatch{border:1px solid var(--ink-line);border-radius:16px;overflow:hidden;}
+  .swatch .chip-color{height:88px;}
+  .swatch .meta{padding:12px 14px;}
+  .swatch .nm{font-size:14px;}
+  .swatch .hex{font-size:12.5px;color:var(--cream-faint);margin-top:3px;}
+  .type-specimen{
+    border:1px solid var(--ink-line);border-radius:20px;padding:30px;
+    background:var(--ink-raised);
+  }
+  .specimen-line{font-family:var(--font-display);font-weight:200;font-size:clamp(30px,4vw,52px);line-height:1.1;letter-spacing:-.02em;}
+  .specimen-sub{margin-top:16px;font-size:15.5px;color:var(--cream-soft);line-height:1.6;}
+
+  /* ============ reflection + footer ============ */
+  .next{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:36px;}
+  .next-item{border-left:2px solid var(--amber);padding:4px 0 4px 20px;}
+  .next-item:nth-child(2){border-left-color:var(--violet);}
+  .next-item h3{font-size:17px;margin-bottom:8px;}
+  .next-item p{font-size:15px;line-height:1.62;color:var(--cream-soft);}
+
+  .page-foot{
+    margin-top:clamp(100px,12vw,180px);
+    border-top:1px solid var(--ink-line);
+    padding-top:44px;padding-bottom:80px;
+    display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
+  }
+  .foot-link{
+    display:inline-flex;align-items:center;gap:9px;font-size:16px;text-decoration:none;
+    color:var(--cream);border-bottom:1px solid transparent;padding-bottom:2px;transition:border-color .2s;
+  }
+  .foot-link:hover{border-bottom-color:var(--amber);}
+  .foot-link svg{width:15px;height:15px;stroke:var(--amber);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .page-foot .mail{font-size:15px;color:var(--cream-faint);text-decoration:none;}
+  .page-foot .mail:hover{color:var(--cream);}
+
+  /* ============ side section nav ============ */
+  .sidenav{
+    position:fixed;left:26px;top:50%;transform:translateY(-50%);
+    z-index:60;display:flex;flex-direction:column;
+  }
+  .sidenav a{
+    display:flex;align-items:center;gap:11px;
+    padding:6px 0;font-size:12.5px;line-height:1.2;
+    color:var(--cream-faint);text-decoration:none;
+    transition:color .2s ease;
+  }
+  .sidenav .tick{
+    width:13px;height:1px;flex:0 0 auto;background:currentColor;
+    transition:width .28s cubic-bezier(.2,.8,.3,1);
+  }
+  .sidenav a:hover{color:var(--cream-soft);}
+  .sidenav a[aria-current="true"]{color:var(--amber);}
+  .sidenav a[aria-current="true"] .tick{width:28px;}
+
+  /* the rail needs clear space beside the 1160px column */
+  @media (max-width:1300px){ .sidenav{display:none;} }
+
+  section{scroll-margin-top:104px;}
+
+  /* ============ foldable name card (fixed) ============ */
+  .namecard{
+    position:fixed;top:22px;left:50%;transform:translateX(-50%);
+    z-index:100;width:min(400px,calc(100vw - 32px));
+    display:flex;flex-direction:column;align-items:center;
+  }
+
+  .glass{
+    position:relative;
+    background:rgba(38,29,24,.62);           /* warm-shifted for NiDO */
+    -webkit-backdrop-filter:blur(22px) saturate(150%);
+    backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 18px 50px rgba(0,0,0,.5);
+  }
+  .glass::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(150deg,
+      rgba(246,241,232,.58) 0%,
+      rgba(246,241,232,.14) 28%,
+      rgba(246,241,232,.04) 52%,
+      rgba(232,133,90,.22) 76%,
+      rgba(232,133,90,.55) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    pointer-events:none;
+  }
+
+  .nc-pill{
+    display:inline-flex;align-items:center;gap:12px;
+    border:0;border-radius:999px;padding:7px 16px 7px 7px;
+    font-family:var(--font-body);font-size:17px;color:var(--cream);
+    cursor:pointer;transform-origin:top center;
+    transition:opacity .18s ease,transform .22s ease,visibility .22s;
+  }
+  .namecard.open .nc-pill{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.9);}
+  /* Borel's tall ascenders/descenders inflate the line box and push the text
+     off the pill's optical center — neutralise its leading and share a baseline */
+  .nc-pill .nc-hi{display:inline-flex;align-items:baseline;gap:.28em;line-height:1;}
+  .nc-pill .nc-name{font-family:var(--font-script);font-weight:400;font-size:1.02em;color:var(--amber);line-height:0;}
+  .nc-chevron{width:18px;height:18px;stroke:rgba(246,241,232,.7);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease;}
+  .namecard.open .nc-pill .nc-chevron{transform:rotate(180deg);}
+
+  .nc-ava{
+    border-radius:50%;flex:0 0 auto;
+    background-position:center;background-size:cover;background-repeat:no-repeat;
+    border:2px solid var(--amber);
+  }
+  .nc-ava.sm{width:32px;height:32px;background-image:url("profile-bw.png");}
+  .nc-ava.lg{width:80px;height:80px;background-image:url("profile-color.png");}
+
+  .nc-panel{
+    position:absolute;top:0;left:0;
+    width:100%;min-height:272px;
+    display:flex;flex-direction:column;
+    border-radius:28px;padding:18px 20px 20px;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(-6px) scale(.94);transform-origin:top center;
+    transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.3,1),visibility .26s;
+  }
+  .namecard.open .nc-panel{opacity:1;visibility:visible;pointer-events:auto;transform:none;}
+
+  .nc-status{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(246,241,232,.62);}
+  .nc-status .dot{width:8px;height:8px;border-radius:50%;background:#7BE06A;box-shadow:0 0 8px rgba(123,224,106,.6);}
+  .nc-collapse{margin-left:auto;background:none;border:0;padding:2px;cursor:pointer;display:flex;}
+  .nc-collapse svg{width:18px;height:18px;stroke:rgba(246,241,232,.75);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+  .nc-id{display:flex;align-items:flex-end;gap:16px;margin-top:26px;}
+  .nc-id h3{
+    font-family:var(--font-script);font-weight:400;color:var(--amber);
+    font-size:29px;line-height:.78;margin:0;
+  }
+  .nc-tags{display:flex;flex-wrap:nowrap;margin-top:3px;gap:7px;}
+  .nc-tag{
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    border:1px solid rgba(246,241,232,.35);border-radius:999px;
+    padding:4px 10px;font-size:11.5px;color:var(--cream);
+  }
+  .nc-tag svg{width:11px;height:11px;stroke:var(--cream);fill:none;stroke-width:1.4;}
+  .nc-tag .gyt-logo{width:11px;height:11px;flex:0 0 auto;object-fit:contain;display:inline-block;}
+
+  .nc-bio{margin:14px 0 0 10px;font-size:12.5px;line-height:1.5;color:var(--cream);}
+  .nc-bio strong{font-weight:700;}
+
+  .nc-actions{display:flex;gap:9px;margin-top:auto;padding-top:16px;}
+  .nc-btn{
+    display:flex;align-items:center;justify-content:center;
+    border:0;border-radius:12px;padding:11px 8px;
+    font-family:var(--font-body);font-size:14px;color:#1A0F09;
+    cursor:pointer;transition:filter .18s ease;text-decoration:none;
+  }
+  .nc-btn:hover{filter:brightness(1.08);}
+  .nc-btn.primary{flex:1.15;background:var(--amber);}
+  .nc-btn.secondary{flex:1;background:#D8C3B4;}
+  .nc-btn.square{flex:0 0 44px;background:#C4A995;}
+  .nc-btn.square svg{width:17px;height:17px;stroke:#1A0F09;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .nc-btn.square .ic-check{display:none;}
+  .nc-btn.square.copied .ic-share{display:none;}
+  .nc-btn.square.copied .ic-check{display:block;}
+
+  /* ============ floating plus menu ============ */
+  .fab{
+    position:fixed;right:30px;bottom:30px;z-index:70;
+    display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  }
+  .fab-item{
+    display:inline-flex;align-items:center;justify-content:flex-end;gap:0;
+    width:46px;height:46px;padding:0;border-radius:999px;overflow:hidden;
+    background:rgba(23,19,16,.86);border:1px solid var(--ink-line);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    font-family:var(--font-body);font-size:14px;color:var(--cream);
+    text-decoration:none;cursor:pointer;white-space:nowrap;
+    opacity:0;visibility:hidden;transform:translateY(10px) scale(.96);
+    transition:opacity .2s ease, transform .26s cubic-bezier(.2,.8,.3,1),
+               visibility .26s, border-color .2s ease, background .2s ease,
+               width .26s cubic-bezier(.2,.8,.3,1), gap .26s ease;
+  }
+  .fab.open .fab-item{opacity:1;visibility:visible;transform:none;}
+  .fab.open .fab-item:nth-last-of-type(2){transition-delay:.04s;}
+  .fab.open .fab-item:nth-last-of-type(3){transition-delay:.08s;}
+
+  /* label is measured, then revealed on hover */
+  .fab-item .fab-label{
+    max-width:0;opacity:0;overflow:hidden;
+    transition:max-width .26s cubic-bezier(.2,.8,.3,1), opacity .18s ease;
+  }
+  .fab-item:hover,.fab-item:focus-visible{
+    width:var(--w);gap:9px;padding-left:16px;
+    border-color:var(--amber);background:rgba(35,27,22,.92);
+  }
+  .fab-item:hover .fab-label,
+  .fab-item:focus-visible .fab-label{max-width:190px;opacity:1;}
+
+  .fab-item svg{
+    width:16px;height:16px;flex:0 0 16px;margin-right:15px;
+    stroke:var(--amber);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+  }
+
+  .fab-toggle{
+    width:52px;height:52px;border-radius:50%;flex:0 0 auto;
+    display:grid;place-items:center;cursor:pointer;
+    background:rgba(23,19,16,.8);border:1px solid var(--ink-line);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 12px 34px rgba(0,0,0,.5);
+    transition:transform .3s cubic-bezier(.2,.8,.3,1), border-color .2s ease, background .2s ease;
+  }
+  .fab-toggle:hover{border-color:var(--amber);}
+  .fab.open .fab-toggle{transform:rotate(45deg);border-color:var(--amber);background:rgba(232,133,90,.16);}
+  .fab-toggle svg{width:22px;height:22px;stroke:var(--amber);fill:none;stroke-width:1.9;stroke-linecap:round;}
+
+  /* ============ responsive ============ */
+  @media (max-width:900px){
+    :root{--gutter:22px;}
+    .hero{padding-top:104px;}
+    .hero-grid{grid-template-columns:1fr;gap:36px;}
+    .hero-shots{max-width:420px;}
+    .hero-shots .bezel:last-child{margin-top:0;}
+    .title-film{border-radius:16px;}
+    .row{grid-template-columns:1fr;gap:6px;padding:18px 0;}
+    .row .app{margin-bottom:6px;font-size:19px;}
+    .principle{grid-template-columns:1fr;gap:10px;}
+    .feature{grid-template-columns:1fr;gap:32px;}
+    .feature.flip,.feature.nest,.feature.flip.nest{grid-template-columns:1fr;}
+    .nest-media{max-width:440px;gap:12px;}
+    .feature.flip .feature-copy{order:0;}
+    .ph.screen{max-width:280px;margin:0 auto;width:100%;}
+    .page-foot{padding-bottom:60px;}
+    .to-top{right:18px;bottom:18px;}
+    .namecard{top:12px;}
+    .nc-pill{font-size:15px;}
+    .nc-ava.lg{width:66px;height:66px;}
+    .nc-id h3{font-size:25px;}
+    .nc-tags{flex-wrap:wrap;}
+    .nc-bio{font-size:12px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{animation:none!important;transition:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidenav" id="sidenav" aria-label="Sections of this case study">
+  <a href="#top"><span class="tick" aria-hidden="true"></span>Overview</a>
+  <a href="#problem"><span class="tick" aria-hidden="true"></span>Problem</a>
+  <a href="#research"><span class="tick" aria-hidden="true"></span>Research</a>
+  <a href="#design"><span class="tick" aria-hidden="true"></span>Design</a>
+  <a href="#next"><span class="tick" aria-hidden="true"></span>Reflection</a>
+</nav>
+
+<div class="namecard" id="namecard">
+  <button class="nc-pill glass" id="ncToggle" aria-expanded="false" aria-controls="ncPanel">
+    <span class="nc-ava sm" role="img" aria-label="Portrait of Annette"></span>
+    <span class="nc-hi">Hi, I'm <span class="nc-name">Annette!</span></span>
+    <svg class="nc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+
+  <div class="nc-panel glass" id="ncPanel">
+    <div class="nc-status">
+      <span class="dot"></span>
+      Open to new positions!
+      <button class="nc-collapse" id="ncCollapse" aria-label="Collapse card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="nc-id">
+      <span class="nc-ava lg" role="img" aria-label="Portrait of Annette"></span>
+      <div>
+        <h3>Annette Y. Lee</h3>
+        <div class="nc-tags">
+          <span class="nc-tag">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            Los Angeles
+          </span>
+          <span class="nc-tag">
+            <img class="gyt-logo" src="images/google_logo.webp" alt="" width="15" height="15">
+            Google Youth Advisor
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <p class="nc-bio">
+      <strong>Product &amp; Graphics, senior at CalArts.</strong><br>
+      Born in NewJersey, raised in Seoul and Frankfurt.<br>
+      Always curious about the world and ready to explore!
+    </p>
+
+    <div class="nc-actions">
+      <a class="nc-btn primary" href="mailto:annetteyounjilee@gmail.com">Contact me!</a>
+      <a class="nc-btn secondary" href="https://drive.google.com/file/d/1_UMbiY4OektqHOUeBPyBN-K2YTlQDhjQ/view?usp=sharing" target="_blank" rel="noopener">Read Resume</a>
+      <button class="nc-btn square" id="ncShare" aria-label="Copy portfolio link">
+        <svg class="ic-share" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+        <svg class="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="back" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+      Back to list
+    </a>
+    <img class="mark" src="images/icon_nido.png" alt="NiDO" width="34" height="34">
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ 1. HERO ============ -->
+  <section class="hero wrap" id="top">
+
+    <!-- Title animation. Click to replay. -->
+    <div class="title-film" id="titleFilm">
+      <video id="titleVideo" src="images/nido_title.mp4" poster="images/nido_title_poster.jpg"
+             autoplay muted playsinline preload="auto"></video>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>NiDO</h1>
+        <span class="tagline">Your Audio Sanctuary</span>
+        <p class="lede">
+          Most wellness apps hand you a playlist and ask you to relax on their terms.
+          NiDO lets you stack three layers of sound into a soundscape that's yours, then
+          breathe inside it with your phone resting on your belly.
+        </p>
+        <div class="chips">
+          <span class="chip">Solo <b>UX/UI designer</b></span>
+          <span class="chip">Designed in <b>Figma</b></span>
+          <span class="chip"><b>5 weeks</b></span>
+          <span class="chip">School project, 2025</span>
+        </div>
+      </div>
+
+      <!-- SWAP: two hero screens -->
+      <div class="hero-shots">
+        <div class="bezel"><img src="images/tn_nido2.jpg" alt="NiDO welcome screen"></div>
+        <div class="bezel"><img src="images/tn_nido4.jpg" alt="NiDO Nest screen with three stacked sound layers"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. PROBLEM ============ -->
+  <section class="wrap" id="problem">
+    <div class="section-head">
+      <h2>Sound you receive, not sound you make</h2>
+    </div>
+    <p class="body-text">
+      Most sound and wellness apps are built around consumption. You open the app, pick from a
+      curated list, and listen to what someone else decided was good for you. The experience is
+      passive by design.
+    </p>
+    <p class="body-text">
+      But sound is personal. The combination that helps one person sleep is completely different
+      from what works for another, and it changes day to day. NiDO was designed around a different
+      premise: <b>what if your audio sanctuary was something you built, not something you were given?</b>
+    </p>
+    <p class="body-text">
+      The challenge was making an app that felt expressive and playful rather than clinical, while
+      still serving real needs like sleep, focus, and stress relief.
+    </p>
+  </section>
+
+  <!-- ============ 3. RESEARCH ============ -->
+  <section class="wrap" id="research">
+    <div class="section-head">
+      <h2>Understanding the space</h2>
+    </div>
+    <p class="body-text">
+      Stress and poor sleep have become defining struggles for Gen Z and Millennials. Studies show
+      1 in 4 Gen Z individuals report chronic sleep difficulties, with stress as the primary driver.
+      Research published in PLOS One found that ASMR reliably lowers heart rate and increases feelings
+      of calm, validating sound as a genuine therapeutic tool.
+    </p>
+    <p class="body-text">
+      But despite the science, the apps available today haven't caught up with how people actually
+      want to use sound.
+    </p>
+
+    <div class="compare" style="margin-top:56px;">
+      <div class="row">
+        <div class="app"><img src="images/logo_calm.svg" alt="">Calm</div>
+        <div class="what">Guided meditations and sleep stories.</div>
+        <div class="gap">Prescriptive. You consume, you don't create.</div>
+      </div>
+      <div class="row">
+        <div class="app"><img src="images/logo_headspace.png" alt="">Headspace</div>
+        <div class="what">Structured programs and breathing exercises.</div>
+        <div class="gap">Feels like homework. No ambient customization.</div>
+      </div>
+      <div class="row">
+        <div class="app"><img src="images/logo_brainfm.png" alt="">Brain.fm</div>
+        <div class="what">AI-generated focus and relaxation music.</div>
+        <div class="gap">No user agency over what you hear.</div>
+      </div>
+      <div class="row">
+        <div class="app"><img src="images/logo_endel.png" alt="">Endel</div>
+        <div class="what">Adaptive AI soundscapes.</div>
+        <div class="gap">Personalized but passive. Nothing is layered by you.</div>
+      </div>
+      <div class="row is-nido">
+        <div class="app"><img src="images/icon_nido.png" alt="">NiDO ✦</div>
+        <div class="what">You build your own soundscape, layer by layer.</div>
+        <div class="gap">Sound is something you play with, not just receive.</div>
+      </div>
+    </div>
+
+    <div class="insight">
+      <p class="pull">Every app treats sound as content to deliver. None treat it as something to <em>play with</em>.</p>
+    </div>
+  </section>
+
+  <!-- ============ PERSONAS ============ -->
+  <section class="wrap" id="users">
+    <div class="section-head">
+      <h2>Who it's for</h2>
+      <p class="lede">Two users who arrive from opposite directions — one wants creative depth, the other wants a ritual that doesn't feel like a chore.</p>
+    </div>
+
+    <div class="personas">
+      <article class="persona a">
+        <div class="persona-head">
+          <img class="persona-face" src="images/persona_naisha.jpg" alt="">
+          <div>
+            <h3>Naisha, 28</h3>
+            <div class="who">Yoga instructor</div>
+          </div>
+        </div>
+        <p>
+          Already uses ASMR and meditation daily. Finds existing apps limiting — she knows the
+          soundscape she wants, she just can't build it anywhere.
+        </p>
+        <ul class="goals">
+          <li>Layer sounds to match the mood of her practice</li>
+          <li>Discover new textures she hasn't heard before</li>
+          <li>Use the app as a creative ritual, not a utility</li>
+        </ul>
+      </article>
+
+      <article class="persona b">
+        <div class="persona-head">
+          <img class="persona-face" src="images/persona_daniel.jpg" alt="">
+          <div>
+            <h3>Daniel, 22</h3>
+            <div class="who">College student</div>
+          </div>
+        </div>
+        <p>
+          Stressed, sleep-deprived, and new to meditation apps. Open to trying something as long as
+          it doesn't feel like one more thing he's failing to keep up with.
+        </p>
+        <ul class="goals">
+          <li>Sleep better on a schedule that keeps shifting</li>
+          <li>Avoid anything that feels like self-improvement homework</li>
+          <li>Build a small ritual he can actually stick to</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 4. DESIGN PRINCIPLES ============ -->
+  <section class="wrap" id="design">
+    <div class="section-head">
+      <h2>Four rules the design had to follow</h2>
+    </div>
+
+    <div class="principle">
+      <h3>Play before prescription</h3>
+      <p>The app should feel like something you want to explore, not a routine you're supposed to follow.</p>
+    </div>
+    <div class="principle">
+      <h3>Layered, not linear</h3>
+      <p>Sound isn't one-dimensional. NiDO lets users build in depth instead of just pressing play.</p>
+    </div>
+    <div class="principle">
+      <h3>Body and sound together</h3>
+      <p>Haptic breathing roots the experience in the physical body. True calm is felt, not just heard.</p>
+    </div>
+    <div class="principle">
+      <h3>Structured when you need it, open when you don't</h3>
+      <p>Pathways give Daniel a guided entry point. The Nest gives Naisha creative freedom. Both users are served by the same app.</p>
+    </div>
+  </section>
+
+  <!-- ============ 5. KEY FEATURES ============ -->
+  <section class="wrap" id="features">
+    <div class="section-head">
+      <h2>Four features, one idea</h2>
+      <p class="lede">Everything in NiDO comes back to the same premise: you are the one building the sanctuary.</p>
+    </div>
+
+    <div class="feature nest">
+      <div class="feature-copy">
+        <span class="feature-tag">Sound stacking</span>
+        <h3>The Nest</h3>
+        <p>
+          Stack up to three layers of sound and control each layer's volume independently with a
+          sliding interface. The interaction is the point — mixing your soundscape is tactile,
+          playful, and personal in a way that choosing from a list never is.
+        </p>
+      </div>
+      <!-- The Nest: two supporting screens beside one demo video -->
+      <div class="nest-media">
+        <div class="nest-stills">
+          <div class="bezel sm"><img src="images/nest_still1.jpg" alt="Nest at rest, ready to play"></div>
+          <div class="bezel sm"><img src="images/nest_still2.jpg" alt="Nest playing, layers pulsing"></div>
+        </div>
+        <div class="bezel">
+          <video src="images/nest_demo.mp4" poster="images/nest_demo_poster.jpg"
+                 autoplay muted loop playsinline preload="metadata"
+                 aria-label="Mixing three sound layers in The Nest"></video>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature flip nest">
+      <div class="feature-copy">
+        <span class="feature-tag">Daily exploration</span>
+        <h3>Discovery</h3>
+        <p>
+          Browse new sounds daily, organized by category — nature, urban, ambient, frequencies,
+          music, and triggers — or send a request for a specific sound you want to hear tomorrow.
+          Users can save tracks to each layer of their Nest and find them later in their library.
+          The library stays fresh, and users have a hand in what gets added to it.
+        </p>
+      </div>
+      <!-- Discovery: two supporting screens beside one demo video -->
+      <div class="nest-media">
+        <div class="nest-stills">
+          <div class="bezel sm"><img src="images/discovery_still1.jpg" alt="Saving a sound to a Nest layer"></div>
+          <div class="bezel sm"><img src="images/discovery_still2.jpg" alt="Requesting a sound to hear tomorrow"></div>
+        </div>
+        <div class="bezel">
+          <video src="images/discovery_demo.mp4" poster="images/discovery_demo_poster.jpg"
+                 autoplay muted loop playsinline preload="metadata"
+                 aria-label="Browsing daily picks by category in Discovery"></video>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature nest">
+      <div class="feature-copy">
+        <span class="feature-tag">Guided sessions</span>
+        <h3>Pathways</h3>
+        <p>
+          Guided sessions that run over days or weeks — Sleep Reset, Daily Lightup — building a ritual
+          around a specific moment in your day. Structured enough for a beginner, meaningful enough
+          for someone who's been at it for months.
+        </p>
+      </div>
+      <!-- Pathways: two supporting screens beside one demo video -->
+      <div class="nest-media">
+        <div class="nest-stills">
+          <div class="bezel sm"><img src="images/pathways_still1.jpg" alt="My Page showing Sleep Reset progress and past paths"></div>
+          <div class="bezel sm"><img src="images/pathways_still2.jpg" alt="Reflect screen at the end of a session"></div>
+        </div>
+        <div class="bezel">
+          <video src="images/pathways_demo.mp4" poster="images/pathways_demo_poster.jpg"
+                 autoplay muted loop playsinline preload="metadata"
+                 aria-label="Moving through a guided Pathways session"></video>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature flip violet nest">
+      <div class="feature-copy">
+        <span class="feature-tag">Somatic anchor</span>
+        <h3>Haptic Breathing</h3>
+        <p>
+          Choose a breathing pattern and rest your phone on your belly. The haptics pulse with each
+          inhale and exhale, giving you a physical anchor to follow while the sounds play. It's the
+          one feature in NiDO you feel before you hear.
+        </p>
+
+        <div class="breath" id="breath">
+          <div class="ring" aria-hidden="true"></div>
+          <div>
+            <button class="breath-btn" id="breathBtn" aria-pressed="false">Feel the pattern</button>
+            <p class="breath-copy">4 seconds in, 6 seconds out — the pattern used in Sleep Reset.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Haptic Breathing: two supporting screens beside one demo video -->
+      <div class="nest-media">
+        <div class="nest-stills">
+          <div class="bezel sm"><img src="images/breathe_still1.jpg" alt="Sleep breathing pattern in progress"></div>
+          <div class="bezel sm"><img src="images/breathe_still2.jpg" alt="Relax breathing pattern in progress"></div>
+        </div>
+        <div class="bezel">
+          <video src="images/breathe_demo.mp4" poster="images/breathe_demo_poster.jpg"
+                 autoplay muted loop playsinline preload="metadata"
+                 aria-label="A breathing pattern expanding and contracting in time with the haptics"></video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. VISUAL SYSTEM ============ -->
+  <section class="wrap" id="visual">
+    <div class="section-head">
+      <h2>Dusk, not a doctor's office</h2>
+      <p class="lede">
+        Deep charcoal grounds the interface; warm amber and orange gradients carry the feeling of
+        last light. Soft purple marks the moments that belong to the body rather than the ear.
+      </p>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch">
+        <div class="chip-color" style="background:#0F0F0F;border-bottom:1px solid var(--ink-line);"></div>
+        <div class="meta"><div class="nm">Charcoal</div><div class="hex">#0F0F0F</div></div>
+      </div>
+      <div class="swatch">
+        <div class="chip-color" style="background:linear-gradient(160deg,#E8855A,#C9552F);"></div>
+        <div class="meta"><div class="nm">Amber gradient</div><div class="hex">#E8855A → #C9552F</div></div>
+      </div>
+      <div class="swatch">
+        <div class="chip-color" style="background:#9B7FD4;"></div>
+        <div class="meta"><div class="nm">Soft purple</div><div class="hex">#9B7FD4</div></div>
+      </div>
+      <div class="swatch">
+        <div class="chip-color" style="background:#F6F1E8;"></div>
+        <div class="meta"><div class="nm">Warm cream</div><div class="hex">#F6F1E8</div></div>
+      </div>
+    </div>
+
+    <div class="type-specimen">
+      <div class="specimen-line">Welcome to NiDO</div>
+      <p class="specimen-sub">
+        A modern serif carries the app's name and section titles; a clean sans handles everything
+        that needs to be read quickly. The contrast keeps the warmth of the color system from
+        tipping into softness.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 7. WIREFRAMES → FINAL ============ -->
+  <section class="wrap" id="screens">
+    <div class="section-head">
+      <h2>Wireframes to final screens</h2>
+      <p class="lede">Five screens carry the product: where you start, where you build, where you breathe, where you commit, and where you find what's next.</p>
+    </div>
+
+    <!--
+      SWAP INSTRUCTIONS
+      Replace each <div class="ph screen">…</div> below with:
+      <img class="ph-img" src="images/nido-onboarding.png" alt="NiDO onboarding screen">
+      Export at roughly 2x display size (~600px wide) and compress before adding.
+    -->
+    <div class="frames">
+      <div>
+        <div class="bezel sm"><img src="images/wf_onboarding.jpg" alt="Choosing what your nest sounds like"></div>
+        <p class="frame-note">Onboarding</p>
+      </div>
+      <div>
+        <div class="bezel sm"><img src="images/wf_nest.jpg" alt="Three layers stacked and mixed"></div>
+        <p class="frame-note">The Nest</p>
+      </div>
+      <div>
+        <div class="bezel sm"><img src="images/wf_haptic.jpg" alt="A pattern running with the haptics"></div>
+        <p class="frame-note">Haptic Breathing</p>
+      </div>
+      <div>
+        <div class="bezel sm"><img src="images/wf_pathways.jpg" alt="Progress through a multi-week path"></div>
+        <p class="frame-note">Pathways</p>
+      </div>
+      <div>
+        <div class="bezel sm"><img src="images/wf_discovery.jpg" alt="Daily picks by category"></div>
+        <p class="frame-note">Discovery</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8. REFLECTION ============ -->
+  <section class="wrap" id="next">
+    <div class="section-head">
+      <h2>What I'd do next</h2>
+    </div>
+    <p class="body-text">
+      NiDO started from a simple question: can a wellness app be genuinely fun? The Nest was the seed
+      of the whole project — sliding through layers of sound the way you'd mix a track felt playful
+      and satisfying in a way that opening a playlist never does. Everything else grew outward from
+      that one interaction.
+    </p>
+    <p class="body-text">
+      Designing solo over five weeks meant the concept moved fast, but it also means the riskiest
+      ideas haven't met a real user yet.
+    </p>
+
+    <div class="next">
+      <div class="next-item">
+        <h3>Test the haptics with real users</h3>
+        <p>
+          Haptic breathing is the most novel interaction in the app and the one that would benefit
+          most from usability testing — specifically the timing, the vibration intensity, and how the
+          feature explains itself the first time someone opens it.
+        </p>
+      </div>
+      <div class="next-item">
+        <h3>Make Discovery social</h3>
+        <p>
+          The Nest produces something personal, and personal things get shared. Letting users publish
+          a mix to the Discovery tab would turn a solo ritual into a small library other people build
+          on.
+        </p>
+      </div>
+    </div>
+
+    <div class="page-foot">
+      <a class="foot-link" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+        Back to all work
+      </a>
+      <a class="mail" href="mailto:annetteyounjilee@gmail.com">annetteyounjilee@gmail.com</a>
+    </div>
+  </section>
+
+</main>
+
+<!--
+  Floating menu. Update the prev/next hrefs as you build the other case studies,
+  e.g. href="tsummit.html" and href="mlb.html".
+-->
+<div class="fab" id="fab">
+  <a class="fab-item" href="tsummit.html" tabindex="-1" aria-label="Previous project">
+    <span class="fab-label">Previous project</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </a>
+  <a class="fab-item" href="othersky.html" tabindex="-1" aria-label="Next project">
+    <span class="fab-label">Next project</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </a>
+  <button class="fab-item" id="fabTop" type="button" tabindex="-1" aria-label="Back to top">
+    <span class="fab-label">Back to top</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+  <button class="fab-toggle" id="fabToggle" type="button" aria-expanded="false" aria-label="Open page menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+  </button>
+</div>
+
+<script>
+  /* Foldable name card */
+  (function () {
+    var card = document.getElementById('namecard');
+    var toggle = document.getElementById('ncToggle');
+    var collapse = document.getElementById('ncCollapse');
+
+    function setOpen(open) {
+      card.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!card.classList.contains('open'));
+    });
+    collapse.addEventListener('click', function () { setOpen(false); });
+
+    document.addEventListener('click', function (e) {
+      if (!card.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setOpen(false);
+    });
+
+    var share = document.getElementById('ncShare');
+    share.addEventListener('click', function () {
+      /* the portfolio's own address, not whichever page we're on */
+      var url = new URL('.', location.href).href;
+      function done() {
+        share.classList.add('copied');
+        setTimeout(function () { share.classList.remove('copied'); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function () {});
+      }
+    });
+  })();
+
+  /* Haptic breathing — user-triggered only */
+  (function () {
+    var breath = document.getElementById('breath');
+    var btn = document.getElementById('breathBtn');
+    if (!breath || !btn) return;
+
+    btn.addEventListener('click', function () {
+      var on = breath.classList.toggle('playing');
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? 'Stop' : 'Feel the pattern';
+      if (on && navigator.vibrate) navigator.vibrate([400, 600, 400, 600]);
+    });
+  })();
+
+  /* Title animation — click to replay */
+  (function () {
+    var film = document.getElementById('titleFilm');
+    var video = document.getElementById('titleVideo');
+    if (!film || !video) return;
+    film.title = 'Replay';
+    film.addEventListener('click', function () {
+      video.currentTime = 0;
+      video.play().catch(function () {});
+    });
+  })();
+
+  /* Side nav — mark the section currently in view */
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.sidenav a'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+
+    var map = {};
+    var targets = [];
+    links.forEach(function (link) {
+      var el = document.querySelector(link.getAttribute('href'));
+      if (el) { map[el.id] = link; targets.push(el); }
+    });
+
+    function setCurrent(id) {
+      links.forEach(function (link) {
+        link.setAttribute('aria-current', String(link.getAttribute('href') === '#' + id));
+      });
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setCurrent(entry.target.id);
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+
+    targets.forEach(function (el) { io.observe(el); });
+    setCurrent('top');
+  })();
+
+  /* Top bar background */
+  (function () {
+    var topbar = document.getElementById('topbar');
+    var ticking = false;
+
+    function update() {
+      topbar.classList.toggle('scrolled', (window.scrollY || window.pageYOffset) > 40);
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  })();
+
+  /* Floating plus menu */
+  (function () {
+    var fab = document.getElementById('fab');
+    var toggle = document.getElementById('fabToggle');
+    var topBtn = document.getElementById('fabTop');
+    var items = fab.querySelectorAll('.fab-item');
+
+    /* each pill expands from a circle to exactly the width of its own label */
+    function measure() {
+      items.forEach(function (el) {
+        var label = el.querySelector('.fab-label');
+        if (label) el.style.setProperty('--w', (label.scrollWidth + 58) + 'px');
+      });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    measure();
+
+    function setOpen(open) {
+      fab.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close page menu' : 'Open page menu');
+      items.forEach(function (el) { el.tabIndex = open ? 0 : -1; });
+    }
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!fab.classList.contains('open'));
+    });
+
+    topBtn.addEventListener('click', function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      setOpen(false);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!fab.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && fab.classList.contains('open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>

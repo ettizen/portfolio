@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Tank</title>
+<meta name="description" content="A tiny pixel-art fish tank. Sprinkle food, knock on the glass, throw a disco, and watch out for whatever lives in the skull.">
+<meta name="theme-color" content="#181425">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23124e89'/><rect x='1' y='5' width='2' height='6' fill='%23e43b44'/><rect x='3' y='6' width='1' height='4' fill='%23e43b44'/><rect x='5' y='4' width='7' height='8' fill='%23f77622'/><rect x='4' y='5' width='10' height='6' fill='%23f77622'/><rect x='5' y='9' width='8' height='2' fill='%23feae34'/><rect x='11' y='6' width='1' height='1' fill='%23181425'/><rect x='7' y='3' width='2' height='1' fill='%23e43b44'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #181425;
+  --navy: #262b44;
+  --slate: #3a4466;
+  --steel: #5a6988;
+  --white: #ffffff;
+  --gold: #feae34;
+  --lemon: #fee761;
+  --font-display: "Press Start 2P", "Courier New", monospace;
+  --font-body: "DotGothic16", "Courier New", monospace;
+  /* layout: full-bleed pixel tank rendered at low res and scaled up; RPG-style menu bar bottom-center; HUD top-left */
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; background: var(--night); color: var(--white); font-family: var(--font-body); overflow: hidden; -webkit-user-select: none; user-select: none; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+.hud { position: fixed; top: 16px; left: 16px; pointer-events: none; }
+.hud h1 { font-family: var(--font-display); font-weight: 400; font-size: 16px; margin: 0; text-shadow: 3px 3px 0 var(--night); letter-spacing: 0.02em; }
+.hud p { margin: 8px 0 0; font-size: 16px; text-shadow: 2px 2px 0 var(--night); }
+.bottom { position: fixed; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
+.hud .hint { margin-top: 4px; font-size: 14px; color: #c0cbdc; max-width: calc(100vw - 32px); }
+.bar { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px; background: var(--navy); border: 3px solid var(--white); box-shadow: 0 0 0 3px var(--night), 6px 6px 0 3px var(--night); max-width: calc(100% - 12px); box-sizing: border-box; }
+.bar button { font: 16px var(--font-body); color: var(--white); background: var(--slate); border: 0; border-radius: 0; padding: 7px 12px; cursor: pointer; white-space: nowrap; box-shadow: inset -3px -3px 0 var(--navy), inset 3px 3px 0 var(--steel); }
+.bar button:hover { background: var(--steel); }
+.bar button:active { box-shadow: inset 3px 3px 0 var(--navy); }
+.bar button:focus-visible { outline: 3px solid var(--lemon); outline-offset: 2px; }
+.bar button[aria-pressed="true"] { background: var(--gold); color: var(--night); box-shadow: inset -3px -3px 0 #d77643, inset 3px 3px 0 var(--lemon); }
+.bar button:disabled { opacity: 0.5; cursor: default; }
+</style>
+</head>
+<body>
+<canvas id="tank" aria-label="A pixel-art aquarium with fish swimming. Drag across the water to sprinkle food; double-click to knock on the glass."></canvas>
+
+<div class="hud">
+  <h1>LITTLE TANK</h1>
+  <p id="stats">0 fish · 0 flakes eaten</p>
+  <p class="hint">Drag to sprinkle food · double-click to knock on the glass · click a fish to say hi</p>
+</div>
+
+<div class="bottom">
+  <div class="bar" role="toolbar" aria-label="Tank controls">
+    <button id="btnFeed" type="button">Drop food</button>
+    <button id="btnAdd" type="button">Add a fish</button>
+    <button id="btnLights" type="button" aria-pressed="false">Lights off</button>
+    <button id="btnDisco" type="button" aria-pressed="false">Disco</button>
+    <button id="btnSound" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('tank');
+  const ctx = canvas.getContext('2d');
+  const low = document.createElement('canvas');
+  const lctx = low.getContext('2d');
+  const bg = document.createElement('canvas');
+  const statsEl = document.getElementById('stats');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- helpers ----------
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const hash = (x, y, s) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const rgb = hex => { const n = parseInt(hex, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  function seeded(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+
+  // ---------- color: a 32-color pixel palette ----------
+  const INK = '181425';
+  const BRIGHT = ['e43b44', 'f77622', 'feae34', 'fee761', '63c74d', '2ce8f5', '0099db', 'b55088', 'f6757a', 'ff0044', 'ffffff', 'c0cbdc', 'e8b796', 'd77643', '68386c', '3e8948'];
+  const LIGHTS = ['ffffff', 'fee761', 'ead4aa', 'c0cbdc', 'e8b796', '2ce8f5', 'f6757a'];
+  const COMBOS = [ // body, belly, fins, pattern, accent
+    ['f77622', 'feae34', 'e43b44', 'ffffff', 'fee761'],
+    ['e43b44', 'f6757a', 'a22633', 'fee761', 'ffffff'],
+    ['fee761', 'ffffff', 'feae34', '0099db', 'e43b44'],
+    ['63c74d', 'fee761', '3e8948', 'f77622', '2ce8f5'],
+    ['2ce8f5', 'ffffff', '0099db', 'e43b44', 'fee761'],
+    ['0099db', '2ce8f5', '124e89', 'fee761', 'ff0044'],
+    ['b55088', 'f6757a', '68386c', '2ce8f5', 'fee761'],
+    ['f6757a', 'e8b796', 'b55088', 'ffffff', '2ce8f5'],
+    ['ffffff', 'c0cbdc', 'f77622', 'e43b44', INK],
+    ['c0cbdc', 'ffffff', '8b9bb4', '262b44', 'fee761'],
+    ['ff0044', 'f6757a', 'b55088', 'fee761', '2ce8f5'],
+    ['c28569', 'e8b796', '733e39', 'feae34', '63c74d'],
+    ['3a4466', '8b9bb4', '2ce8f5', '2ce8f5', 'ff0044'],
+    ['feae34', 'fee761', 'd77643', 'ffffff', 'e43b44'],
+    ['68386c', 'b55088', 'f6757a', 'fee761', '2ce8f5'],
+    ['3e8948', '63c74d', 'fee761', '265c42', 'f77622']
+  ];
+  function randomPalette() {
+    let c;
+    if (Math.random() < 0.5) c = pick(COMBOS).slice();
+    else {
+      const b = pick(BRIGHT);
+      const notB = arr => { let v; do { v = pick(arr); } while (v === b); return v; };
+      c = [b, notB(LIGHTS), notB(BRIGHT), notB(BRIGHT), pick(BRIGHT)];
+    }
+    return { b: c[0], l: c[1], f: c[2], s: c[3], r: c[4], e: 'ffffff', p: INK, o: INK, k: INK };
+  }
+
+  // ---------- sprites (tail + body, facing right) ----------
+  const SPECIES = {
+    goldfish: { label: 'goldfish', speed: 10,
+      tailA: ['....', 'ff..', 'fff.', 'ffff', '.fff', '.fff', 'ffff', 'fff.', 'ff..'],
+      tailB: ['....', '....', '.ff.', 'ffff', 'ffff', 'ffff', 'ffff', '.ff.', '....'],
+      body: ['....ff......', '...bbbbbb...', '.bbbbbbbbbb.', 'bbbbbbbbbepb', 'bbbbbbbbbbbb', 'bbllllllllb.', '.lllllllll..', '..llllll....', '....ff......'] },
+    tetra: { label: 'neon tetra', speed: 17,
+      tailA: ['f..', 'ff.', '.ff', 'ff.', 'f..'],
+      tailB: ['...', '.f.', 'fff', '.f.', '...'],
+      body: ['..ff.....', '.bbbbbbb.', 'ssssssepb', 'rrrrrllb.', '..llll...'] },
+    angel: { label: 'angelfish', speed: 7,
+      tailA: ['...', '...', '...', '...', 'ff.', '.ff', '.ff', 'ff.', '...', '...', '...', '...'],
+      tailB: ['...', '...', '...', '...', '.f.', 'fff', 'fff', '.f.', '...', '...', '...', '...'],
+      body: ['.f.......', '.ff......', '..fff....', '..bbbbb..', '.bbbbbbb.', 'bbbbbbepb', 'bbbbbbbbb', '.lllllll.', '..lllll..', '..fff....', '.ff......', '.f.......'] },
+    betta: { label: 'betta', speed: 7,
+      tailA: ['......', '.ff...', 'ffff..', 'fffff.', 'ffffff', 'ffffff', 'fffff.', 'ffff..', '.fff..', '..f...', '......'],
+      tailB: ['......', '......', '.fff..', 'fffff.', 'ffffff', 'ffffff', 'ffffff', 'fffff.', 'ffff..', '.ff...', '......'],
+      body: ['..fff....', '.fffff...', '..bbbbb..', '.bbbbbbb.', 'bbbbbbepb', 'bbbbbbbbb', '.lllllll.', '..fffff..', '.ffffff..', '..fff....', '.........'] },
+    puffer: { label: 'pufferfish', speed: 6,
+      tailA: ['...', '...', '...', 'ff.', '.ff', 'ff.', '...', '...', '...'],
+      tailB: ['...', '...', '...', '...', 'fff', '...', '...', '...', '...'],
+      body: ['.........', '..bbbbb..', '.bbbbbbb.', 'bbbbbbepb', 'bbbbbbbbb', 'llllllllb', '.lllllll.', '..llll...', '...f.....'],
+      puffed: ['...k..k..k...', '....bbbbb....', '.k.bbbbbbb.k.', '..bbbbbbbbb..', 'kbbbbbbbbepbk', '.bbbbbbbbbbb.', 'kbbbbbbbbbbbk', '.lllllllllll.', 'k.lllllllll.k', '...lllllll...', '..k..k.k..k..', '.............'] },
+    guppy: { label: 'guppy', speed: 13,
+      tailA: ['fff..', 'ffff.', 'fffff', 'fffff', 'ffff.', 'fff..'],
+      tailB: ['.....', 'fff..', 'fffff', 'fffff', 'fffff', '.fff.'],
+      body: ['..f....', '.bbbbb.', 'bbbbepb', 'llllllb', '.llll..', '.......'] }
+  };
+
+  const PATTERNS = {
+    plain: null,
+    spots: (x, y, w, h, s) => hash(x, y, s) < 0.2,
+    bands: (x, y, w, h, s) => (x + Math.floor(s * 3)) % 4 === 0,
+    twotone: (x, y, w, h) => y < h * 0.42,
+    stripe: (x, y, w, h) => y === Math.floor(h / 2),
+    koi: (x, y, w, h, s) => hash(Math.floor(x / 3), Math.floor(y / 2), s) < 0.4
+  };
+
+  function compile(rows, pal, opts = {}) {
+    const h = rows.length, w = rows[0].length;
+    const grid = rows.map(r => r.split(''));
+    if (opts.pattern) {
+      const targets = opts.targets || 'bl';
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (targets.includes(grid[y][x]) && opts.pattern(x, y, w, h, opts.seed || 0)) grid[y][x] = 's';
+      }
+    }
+    const outline = opts.outline !== false;
+    const pad = outline ? 1 : 0;
+    const cw = w + pad * 2, ch = h + pad * 2;
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d');
+    const filled = (x, y) => x >= 0 && y >= 0 && x < w && y < h && grid[y][x] !== '.';
+    const bare = opts.bare || '';
+    const solid = (x, y) => filled(x, y) && !bare.includes(grid[y][x]);
+    for (let y = -pad; y < h + pad; y++) for (let x = -pad; x < w + pad; x++) {
+      let k = filled(x, y) ? grid[y][x] : null;
+      if (!k) {
+        if (outline && (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1))) k = 'o';
+        else continue;
+      }
+      g.fillStyle = '#' + (pal[k] || INK);
+      g.fillRect(x + pad, y + pad, 1, 1);
+    }
+    const m = document.createElement('canvas'); m.width = cw; m.height = ch;
+    const mg = m.getContext('2d'); mg.translate(cw, 0); mg.scale(-1, 1); mg.drawImage(c, 0, 0);
+    return { r: c, l: m, w: cw, h: ch };
+  }
+
+  // Neon strand only: the 's' pixels at full color, plus a soft halo of the same color around them.
+  const NEON = '2ce8f5';
+  function compileGlow(rows, chars = 's', color = NEON) {
+    const h = rows.length, w = rows[0].length, cw = w + 2, ch = h + 2;
+    const isS = (x, y) => x >= 0 && y >= 0 && x < w && y < h && chars.includes(rows[y][x]);
+    const make = () => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; return c; };
+    const strand = make(), halo = make();
+    const sg = strand.getContext('2d'), hg = halo.getContext('2d');
+    sg.fillStyle = hg.fillStyle = '#' + color;
+    for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+      if (isS(x, y)) { sg.fillRect(x + 1, y + 1, 1, 1); continue; }
+      if (x >= 0 && y >= 0 && x < w && y < h && 'ep'.includes(rows[y][x]) && !chars.includes(rows[y][x])) continue;
+      let near = false;
+      for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (isS(x + dx, y + dy)) { near = true; break; }
+      if (near) hg.fillRect(x + 1, y + 1, 1, 1);
+    }
+    const mirror = c => { const m = make(), g = m.getContext('2d'); g.translate(cw, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return m; };
+    return { strand: { r: strand, l: mirror(strand), w: cw, h: ch }, halo: { r: halo, l: mirror(halo), w: cw, h: ch } };
+  }
+
+  const MISC = {
+    heart: compile(['rr.rr', 'rrrrr', '.rrr.', '..r..'], { r: 'ff0044', o: INK }),
+    bang: compile(['y', 'y', 'y', '.', 'y'], { y: 'fee761', o: INK }),
+    chestClosed: compile(['..............', '..............', '.oooooooooooo.', 'owwwwwwwwwwwwo', 'oyyyyyyyyyyyyo', 'owwwwwyywwwwwo', 'odddddyydddddo', 'owwwwwwwwwwwwo', 'oddddddddddddo', 'owwwwwwwwwwwwo', 'oooooooooooooo'],
+      { o: INK, w: 'b86f50', d: '733e39', y: 'feae34' }, { outline: false }),
+    chestOpen: compile(['.oooooooooo...', 'owwwwwwwwwwo..', 'oyyyyyyyyyyo..', '.ooooooooooo..', 'oGgGGGgGGGgGGo', 'owwwwwyywwwwwo', 'odddddyydddddo', 'owwwwwwwwwwwwo', 'oddddddddddddo', 'owwwwwwwwwwwwo', 'oooooooooooooo'],
+      { o: INK, w: 'b86f50', d: '733e39', y: 'feae34', G: 'fee761', g: 'ffffff' }, { outline: false }),
+    bubble1: compile(['w'], { w: 'c0cbdc' }, { outline: false }),
+    bubble2: compile(['.w.', 'w.w', '.w.'], { w: 'c0cbdc' }, { outline: false }),
+    bubble3: compile(['.ww.', 'wh.w', 'w..w', '.ww.'], { w: 'c0cbdc', h: 'ffffff' }, { outline: false })
+  };
+
+  // ---------- layout ----------
+  let W = 0, H = 0, DPR = 1, K = 4, P = 4, lw = 0, lh = 0;
+  let surfaceY = 10, sandTop = 0, swimTop = 0, swimBottom = 0;
+  let plants = [];
+  const chest = { x: 0, y: 0, openT: 0 };
+  let airStoneX = 0;
+  let sandWave = [];
+
+  function sandY(x) {
+    const i = clamp(Math.round(x), 0, sandWave.length - 1);
+    return sandWave[i] ?? sandTop;
+  }
+
+  function layout() {
+    surfaceY = Math.max(8, Math.round(lh * 0.08));
+    sandTop = lh - Math.max(18, Math.round(lh * 0.14));
+    swimTop = surfaceY + 6;
+    swimBottom = sandTop - 6;
+    sandWave = [];
+    for (let x = 0; x < lw; x++) sandWave.push(sandTop + Math.round(Math.sin(x * 0.03) * 2 + Math.sin(x * 0.08 + 1)));
+
+    const r = seeded(11);
+    plants = [];
+    const spots = [[0.03, 0], [0.27, 1], [0.31, 0], [0.43, 2], [0.57, 0], [0.64, 1], [0.69, 2], [0.88, 0], [0.95, 1]];
+    const sets = [
+      { main: '265c42', shade: '193c3e', front: false },
+      { main: '63c74d', shade: '3e8948', front: true },
+      { main: 'e43b44', shade: 'a22633', front: true }
+    ];
+    for (const [fx, si] of spots) {
+      const set = sets[si];
+      const blades = [];
+      const n = 2 + Math.floor(r() * 4);
+      for (let i = 0; i < n; i++) {
+        blades.push({
+          off: Math.round((r() - 0.5) * 8),
+          hFrac: set.front ? 0.12 + r() * 0.14 : 0.18 + r() * 0.26,
+          amp: 1.5 + r() * 3,
+          seed: r() * 10
+        });
+      }
+      plants.push({ x: Math.round(fx * lw), set, blades });
+    }
+
+    chest.x = Math.round(lw * (lw < 160 ? 0.72 : 0.79));
+    chest.y = sandY(chest.x) + 3;
+    airStoneX = Math.round(lw * 0.38);
+    buildSkull();
+    buildBackground();
+  }
+
+  function buildBackground() {
+    bg.width = lw; bg.height = lh;
+    const g = bg.getContext('2d');
+    const img = g.createImageData(lw, lh);
+    const d = img.data;
+    const set = (x, y, c) => {
+      if (x < 0 || y < 0 || x >= lw || y >= lh) return;
+      const i = (y * lw + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+    };
+    const water = ['0099db', '124e89', '262b44'].map(rgb);
+    const air = ['c0cbdc', '8b9bb4'].map(rgb);
+    const sand = ['e4a672', 'c28569', 'b86f50'].map(rgb);
+    const sandEdge = rgb('ead4aa');
+    const rim = rgb(INK);
+    const ray = (x, y) => {
+      for (let i = 0; i < 3; i++) {
+        const c = lw * (0.18 + i * 0.3) + y * 0.4;
+        const w = lw * (0.035 + (i % 2) * 0.02);
+        if (Math.abs(x - c) < w) return true;
+      }
+      return false;
+    };
+    for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+      const th = BAYER[y % 4][x % 4] / 16;
+      if (y < 2) { set(x, y, rim); continue; }
+      if (y < surfaceY) {
+        const t = (y - 2) / Math.max(1, surfaceY - 2);
+        set(x, y, t > th ? air[1] : air[0]);
+        continue;
+      }
+      const sy = sandY(x);
+      if (y >= sy) {
+        if (y === sy) { set(x, y, sandEdge); continue; }
+        const t = clamp((y - sy) / Math.max(1, lh - sy), 0, 1) * (sand.length - 1);
+        const i = Math.floor(t), f = t - i;
+        set(x, y, f > th ? sand[Math.min(i + 1, sand.length - 1)] : sand[i]);
+        continue;
+      }
+      let t = clamp((y - surfaceY) / Math.max(1, sandTop - surfaceY), 0, 1) * (water.length - 1);
+      if (ray(x, y)) t = Math.max(0, t - 0.55 * (1 - (y - surfaceY) / (sandTop - surfaceY)));
+      const i = Math.floor(t), f = t - i;
+      set(x, y, f > th ? water[Math.min(i + 1, water.length - 1)] : water[i]);
+    }
+    // pebbles
+    const r = seeded(5);
+    const peb = ['b86f50', '733e39', 'ead4aa', '8b9bb4', '5a6988'].map(rgb);
+    for (let i = 0; i < lw * 0.7; i++) {
+      const x = Math.floor(r() * lw), y = sandY(x) + 2 + Math.floor(r() * (lh - sandTop - 2));
+      const c = peb[Math.floor(r() * peb.length)];
+      set(x, y, c); if (r() < 0.3) set(x + 1, y, c);
+    }
+    // rocks
+    const rocks = [[0.5, 7, 3], [0.54, 4, 2]];
+    const rockOut = rgb('262b44'), rockBody = rgb('5a6988'), rockHi = rgb('8b9bb4'), rockLo = rgb('3a4466');
+    for (const [fx, rx, ry] of rocks) {
+      const cx = Math.round(lw * fx), base = sandY(cx) + 1;
+      for (let dy = -ry - 1; dy <= 0; dy++) {
+        const hw = Math.round((rx + 1) * Math.sqrt(Math.max(0, 1 - (dy / (ry + 1)) ** 2)));
+        for (let dx = -hw; dx <= hw; dx++) set(cx + dx, base + dy, rockOut);
+      }
+      for (let dy = -ry; dy <= 0; dy++) {
+        const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)));
+        for (let dx = -hw + 1; dx <= hw - 1; dx++) {
+          const c = dy === -ry || (dx < -hw / 3 && dy < -ry / 2) ? rockHi : dy >= -1 ? rockLo : rockBody;
+          set(cx + dx, base + dy, c);
+        }
+      }
+    }
+    // air stone
+    const as = rgb('5a6988'), asO = rgb(INK);
+    const ay = sandY(airStoneX);
+    for (let dx = -3; dx <= 3; dx++) { set(airStoneX + dx, ay - 2, asO); set(airStoneX + dx, ay, asO); }
+    for (let dx = -2; dx <= 2; dx++) set(airStoneX + dx, ay - 1, as);
+    set(airStoneX - 3, ay - 1, asO); set(airStoneX + 3, ay - 1, asO);
+    g.putImageData(img, 0, 0);
+  }
+
+  function resize() {
+    DPR = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    const S = W < 700 ? 3 : W < 1100 ? 4 : W < 1900 ? 5 : 6;
+    P = Math.max(1, Math.round(S * DPR));
+    K = P / DPR;
+    lw = Math.ceil(W / K); lh = Math.ceil(H / K);
+    low.width = lw; low.height = lh;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    layout();
+    for (const f of fish) { f.x = clamp(f.x, 6, lw - 6); f.y = clamp(f.y, swimTop, swimBottom); }
+  }
+
+  // ---------- names ----------
+  const NAMES = ['Mochi', 'Noodle', 'Pickle', 'Sir Fin', 'Tofu', 'Biscuit', 'Pebble', 'Kiwi', 'Waffles', 'Gus',
+    'Dot', 'Bean', 'Captain Wiggles', 'Olive', 'Dumpling', 'Ziggy', 'Pudding', 'Marbles', 'Nori', 'Peaches',
+    'Bubbles', 'Ramen', 'Sprout', 'Clementine', 'Taco', 'Juniper', 'Squiggle', 'Boba', 'Pixel', 'Yuzu'];
+  let namePool = [], nameRound = 0;
+  function nextName() {
+    if (namePool.length === 0) { namePool = NAMES.slice().sort(() => Math.random() - 0.5); nameRound++; }
+    const n = namePool.pop();
+    return nameRound > 1 ? `${n} ${['Jr.', 'II', 'the Second', 'Too'][(nameRound - 2) % 4]}` : n;
+  }
+
+  // ---------- state ----------
+  const fish = [], food = [], bubbles = [], sparkles = [], floaters = [];
+  let totalEaten = 0, night = 0, nightTarget = 0, shake = 0, hoverFish = null, zTimer = 0;
+  const school = { x: 0, y: 0, t: 0 };
+  const MAX_FISH = 24, MAX_FOOD = 260;
+  const knockAt = { x: 0, y: 0 };
+
+  function makeFish(type, x, y) {
+    const sp = SPECIES[type];
+    const pal = randomPalette();
+    if (type === 'tetra') {
+      pal.s = NEON;
+      if (pal.b === NEON || pal.l === NEON) { pal.b = '124e89'; pal.l = 'c0cbdc'; }
+    }
+    let patName;
+    if (type === 'angel') patName = Math.random() < 0.7 ? 'bands' : pick(['spots', 'koi', 'plain']);
+    else if (type === 'tetra') patName = 'plain';
+    else if (type === 'puffer') patName = Math.random() < 0.7 ? 'spots' : 'twotone';
+    else patName = pick(['plain', 'plain', 'spots', 'bands', 'twotone', 'stripe', 'koi']);
+    const seed = rand(0, 100);
+    const opts = { pattern: PATTERNS[patName], seed, targets: type === 'guppy' || type === 'betta' ? 'blf' : 'bl' };
+    const rowsA = sp.tailA.map((t, i) => t + sp.body[i]);
+    const rowsB = sp.tailB.map((t, i) => t + sp.body[i]);
+    const sprites = { A: compile(rowsA, pal, opts), B: compile(rowsB, pal, opts) };
+    if (sp.puffed) sprites.P = compile(sp.puffed, pal, opts);
+    if (type === 'tetra') sprites.glow = compileGlow(rowsA);
+    const f = {
+      type, sp, pal, sprites,
+      x: x ?? rand(lw * 0.2, lw * 0.8),
+      y: y ?? rand(swimTop, swimBottom),
+      vx: rand(-5, 5), vy: rand(-1, 1), dir: 1, phase: rand(0, 10),
+      fullness: rand(0.2, 0.6), eaten: 0, name: nextName(),
+      wx: 0, wy: 0, wt: 0, startled: 0, puffT: 0, hello: 0,
+      offX: rand(-18, 18), offY: rand(-9, 9)
+    };
+    f.dir = f.vx < 0 ? -1 : 1;
+    pickWander(f);
+    return f;
+  }
+
+  function pickWander(f) {
+    f.wx = rand(10, lw - 10);
+    const mid = (swimTop + swimBottom) / 2;
+    if (f.type === 'puffer') f.wy = rand(mid, swimBottom);
+    else if (f.type === 'angel') f.wy = rand(swimTop + 8, swimBottom - 8);
+    else f.wy = rand(swimTop, swimBottom);
+    f.wt = rand(3, 8);
+  }
+
+  function sprite(f) {
+    if (f.sprites.P && f.puffT > 0) return f.sprites.P;
+    return Math.floor(f.phase) % 2 ? f.sprites.B : f.sprites.A;
+  }
+
+  function updateStats() {
+    statsEl.textContent = `${fish.length} fish · ${totalEaten} ${totalEaten === 1 ? 'flake' : 'flakes'} eaten`;
+    const full = fish.length >= MAX_FISH;
+    btnAdd.disabled = full;
+    btnAdd.textContent = full ? 'Tank is full' : 'Add a fish';
+  }
+
+  function float(text, x, y, opts = {}) {
+    floaters.push({ text, x, y, life: 0, max: opts.max || 2.2, size: opts.size || 16, color: opts.color || '#ffffff', font: opts.font || 'body' });
+  }
+
+  // ---------- chiptune sound ----------
+  let actx = null, soundOn = true;
+  function audio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx;
+  }
+  function tone(type, f0, f1, dur, vol, delay = 0) {
+    if (!soundOn || !actx || actx.state !== 'running') return;
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.9);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.setValueAtTime(vol, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const blip = (p = 1) => tone('square', 520 * p, 260 * p, 0.08, 0.05);
+  const knock = () => { tone('triangle', 160, 70, 0.1, 0.3); tone('triangle', 150, 65, 0.1, 0.26, 0.14); };
+  const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone('square', f, f, 0.1, 0.04, i * 0.08));
+  const chomp = () => tone('square', 900, 1400, 0.04, 0.025);
+  const hi = () => { tone('square', 660, 660, 0.06, 0.04); tone('square', 990, 990, 0.08, 0.04, 0.07); };
+
+  // ---------- actions ----------
+  function dropFood(x, y, n = 3, opts = {}) {
+    y = clamp(y, surfaceY + 1, sandTop - 3);
+    const made = [];
+    const spread = opts.spread ?? 3;
+    for (let i = 0; i < n; i++) {
+      const p = { x: x + rand(-spread, spread), y: y + rand(-spread * 0.6, spread * 0.6), vy: rand(0, 1.5), rest: 0, seed: rand(0, 10), c: '#' + pick(['feae34', 'd77643', 'b86f50', 'e4a672']) };
+      food.push(p); made.push(p);
+    }
+    while (food.length > MAX_FOOD) food.shift();
+    if (opts.sound !== false) blip(opts.pitch ?? rand(0.9, 1.15));
+    return made;
+  }
+  function removeFlakes(list) {
+    for (const p of list) { const i = food.indexOf(p); if (i >= 0) food.splice(i, 1); }
+  }
+  function feedRandom() { dropFood(rand(lw * 0.15, lw * 0.85), surfaceY + 2, 5); }
+
+  function addFish() {
+    if (fish.length >= MAX_FISH) return;
+    const type = pick(['goldfish', 'goldfish', 'angel', 'betta', 'puffer', 'tetra', 'guppy', 'guppy']);
+    const x = rand(lw * 0.15, lw * 0.85);
+    const count = type === 'tetra' ? Math.min(3, MAX_FISH - fish.length) : 1;
+    let first = null;
+    for (let i = 0; i < count; i++) {
+      const f = makeFish(type, x + rand(-5, 5), surfaceY + 4);
+      f.vy = 15; f.vx = rand(-4, 4);
+      fish.push(f);
+      if (!first) first = f;
+    }
+    for (let i = 0; i < 12; i++) bubbles.push({ x: x + rand(-5, 5), y: surfaceY + rand(3, 10), size: pick([1, 1, 2, 3]), vy: rand(8, 16), ph: rand(0, 6) });
+    float(count > 1 ? `Welcome, ${first.name} and friends` : `Welcome, ${first.name}`, x, surfaceY + 14);
+    fanfare();
+    if (disco.active) assignSlots();
+    updateStats();
+  }
+
+  function tapGlass(cx = lw / 2, cy = (swimTop + swimBottom) / 2) {
+    if (!reduceMotion) shake = 0.4;
+    knockAt.x = cx; knockAt.y = cy;
+    for (const f of fish) {
+      const dx = f.x - cx, dy = f.y - cy, d = Math.hypot(dx, dy) || 1;
+      const p = f.sp.speed * 3;
+      f.vx += dx / d * p; f.vy += dy / d * p * 0.6;
+      f.startled = 1.3;
+      if (f.type === 'puffer') f.puffT = 4;
+    }
+    float('TOK TOK', cx, cy, { size: 16, max: 1.2, font: 'display' });
+    knock();
+  }
+
+  function setNight(on) {
+    nightTarget = on ? 1 : 0;
+    btnLights.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btnLights.textContent = on ? 'Lights on' : 'Lights off';
+  }
+
+  function openChest() {
+    chest.openT = 2.4;
+    for (let i = 0; i < 22; i++) bubbles.push({ x: chest.x + rand(-5, 5), y: chest.y - 9 - rand(0, 3), size: pick([1, 2, 2, 3]), vy: rand(12, 26), ph: rand(0, 6) });
+    for (let i = 0; i < 16; i++) sparkles.push({ x: chest.x + rand(-5, 5), y: chest.y - 8, vx: rand(-6, 6), vy: rand(-20, -8), life: 0, max: rand(0.8, 1.6) });
+    fanfare();
+  }
+
+  function sayHi(f) {
+    f.hello = 2.5;
+    float(`${f.name} says hi`, f.x, f.y - sprite(f).h / 2 - 10);
+    hi();
+  }
+
+  // ---------- fish behavior ----------
+  function nearestFood(f) {
+    let best = null, bd = Infinity;
+    for (const p of food) { const d = (p.x - f.x) ** 2 + (p.y - f.y) ** 2; if (d < bd) { bd = d; best = p; } }
+    return best;
+  }
+
+  function eat(f, p) {
+    const i = food.indexOf(p);
+    if (i >= 0) food.splice(i, 1);
+    f.fullness = Math.min(1, f.fullness + 0.08);
+    f.eaten++; totalEaten++;
+    bubbles.push({ x: p.x, y: p.y, size: 1, vy: rand(6, 10), ph: rand(0, 6) });
+    chomp();
+    updateStats();
+  }
+
+  function updateFish(f, dt) {
+    const spr = sprite(f);
+    f.fullness = Math.max(0, f.fullness - dt * 0.012);
+    f.startled = Math.max(0, f.startled - dt);
+    f.hello = Math.max(0, f.hello - dt);
+    if (f.puffT > 0) f.puffT -= dt;
+
+    if (disco.active && f.slot && f.startled < 0.3) { dance(f, dt); return; }
+
+    let speed = f.sp.speed * (1 - 0.55 * night) * (f.puffT > 0 ? 0.5 : 1);
+    let tx, ty, steer = 1.3, bottom = swimBottom;
+    const target = (f.fullness < 0.85 && f.startled < 0.3) ? nearestFood(f) : null;
+
+    if (f.startled > 0.3) {
+      tx = f.x + (f.x - knockAt.x) * 2; ty = f.y + (f.y - knockAt.y);
+    } else if (target) {
+      tx = target.x; ty = target.y; speed *= 1.7; steer = 2.4; bottom = sandTop;
+      const mx = f.x + f.dir * (spr.w / 2 - 1);
+      if (Math.abs(target.x - mx) < 3 && Math.abs(target.y - f.y) < spr.h / 2) eat(f, target);
+    } else {
+      f.wt -= dt;
+      if (f.type === 'tetra') { tx = school.x + f.offX; ty = school.y + f.offY; }
+      else {
+        if (f.wt <= 0 || Math.hypot(f.wx - f.x, f.wy - f.y) < 6) pickWander(f);
+        tx = f.wx; ty = f.wy;
+      }
+      if (night > 0.3) ty = lerp(ty, swimBottom - 6, night * 0.5);
+    }
+    tx = clamp(tx, 8, lw - 8); ty = clamp(ty, swimTop, bottom);
+
+    const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1;
+    const want = speed * Math.min(1, d / 18 + 0.25);
+    f.vx += (dx / d * want - f.vx) * steer * dt;
+    f.vy += (dy / d * want * 0.75 - f.vy) * steer * dt;
+
+    for (const o of fish) {
+      if (o === f) continue;
+      const ox = f.x - o.x, oy = f.y - o.y, od2 = ox * ox + oy * oy;
+      const r = (spr.w + o.sprites.A.w) * 0.33;
+      if (od2 < r * r && od2 > 0.0001) {
+        const od = Math.sqrt(od2), k = (1 - od / r) * 18 * dt;
+        f.vx += ox / od * k; f.vy += oy / od * k;
+      }
+    }
+
+    if (f.x < 6) f.vx += 22 * dt;
+    if (f.x > lw - 6) f.vx -= 22 * dt;
+    if (f.y < swimTop) f.vy += 18 * dt;
+    if (f.y > bottom) f.vy -= 18 * dt;
+
+    const max = speed * (f.startled > 0 ? 3.2 : 1.15);
+    const v = Math.hypot(f.vx, f.vy);
+    if (v > max) { f.vx *= max / v; f.vy *= max / v; }
+
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    f.x = clamp(f.x, 3, lw - 3);
+    f.y = clamp(f.y, surfaceY + spr.h / 2 + 1, sandY(f.x) - spr.h / 2 + 1);
+    if (f.vx > 1) f.dir = 1; else if (f.vx < -1) f.dir = -1;
+    f.phase += dt * (2 + Math.hypot(f.vx, f.vy) * 0.25);
+  }
+
+  // ---------- drawing (low-res) ----------
+  function px(x, y, c) { lctx.fillStyle = c; lctx.fillRect(x, y, 1, 1); }
+
+  function drawPlants(front, tq) {
+    for (const p of plants) {
+      if (p.set.front !== front) continue;
+      const baseY = sandY(p.x) + 1;
+      for (const b of p.blades) {
+        const h = Math.round(b.hFrac * lh);
+        for (let k = 0; k < h; k++) {
+          const q = k / h;
+          const x = p.x + b.off + Math.round(Math.sin(tq * 1.3 + b.seed + k * 0.13) * b.amp * Math.pow(q, 1.5));
+          const y = baseY - k;
+          lctx.fillStyle = '#' + p.set.main;
+          lctx.fillRect(x, y, q < 0.65 ? 2 : 1, 1);
+          if (k % 7 === 3) { lctx.fillStyle = '#' + p.set.shade; lctx.fillRect(x + ((k % 14) < 7 ? -1 : (q < 0.65 ? 2 : 1)), y, 1, 1); }
+          else if (q < 0.65) px(x + 1, y, '#' + p.set.shade);
+        }
+      }
+    }
+  }
+
+  function drawSprite(s, x, y, dir) {
+    lctx.drawImage(dir < 0 ? s.l : s.r, Math.round(x - s.w / 2), Math.round(y - s.h / 2));
+  }
+
+  function fishHit(mx, my) {
+    for (let i = fish.length - 1; i >= 0; i--) {
+      const f = fish[i], s = sprite(f);
+      if (Math.abs(mx - f.x) < s.w / 2 + 1 && Math.abs(my - f.y) < s.h / 2 + 2) return f;
+    }
+    return null;
+  }
+  function chestHit(mx, my) {
+    return mx > chest.x - 9 && mx < chest.x + 9 && my > chest.y - 14 && my < chest.y + 2;
+  }
+
+  // ---------- disco ----------
+  const DISCO_LEN = 30, BEAT = 0.5, STEP = 0.25;
+  const disco = { active: false, start: 0, elapsed: 0, beats: 0, ballY: -14 };
+  let discoAmt = 0;
+  const reflections = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() < 0.3 ? 2 : 1,
+    c: pick(['ffffff', 'ffffff', 'ff0044', '2ce8f5', 'fee761', 'f6757a']) }));
+
+  function assignSlots() {
+    const n = fish.length, sx = 22, sy = 16;
+    const cols = Math.max(1, Math.min(n, Math.floor((lw - 24) / sx)));
+    const rows = Math.ceil(n / cols);
+    const cy = clamp((swimTop + swimBottom) / 2 + 4, swimTop + rows * sy / 2, swimBottom - rows * sy / 2 + 8);
+    const slots = [];
+    for (let r = 0; r < rows; r++) {
+      const inRow = Math.min(cols, n - r * cols);
+      for (let c = 0; c < inRow; c++) slots.push({ x: lw / 2 + (c - (inRow - 1) / 2) * sx, y: cy + (r - (rows - 1) / 2) * sy });
+    }
+    const byX = fish.slice().sort((a, b) => a.x - b.x);
+    slots.sort((a, b) => a.x - b.x || a.y - b.y);
+    byX.forEach((f, i) => { f.slot = slots[i]; f.inPlace = false; });
+  }
+
+  // Four moves, two bars each, every fish on the same beat.
+  function danceOffset() {
+    const b = disco.beats, move = Math.floor(b / 8) % 4;
+    if (move === 0) return { dx: 0, dy: -Math.round(Math.abs(Math.sin(b * Math.PI)) * 3), dir: 1 };
+    if (move === 1) { const a = b * Math.PI / 2; return { dx: Math.round(Math.sin(a) * 5), dy: 0, dir: Math.cos(a) >= 0 ? 1 : -1 }; }
+    if (move === 2) return { dx: 0, dy: -Math.round(Math.abs(Math.sin(b * Math.PI)) * 2), dir: Math.floor(b) % 2 ? -1 : 1 };
+    const a = b * Math.PI / 2;
+    return { dx: Math.round(Math.cos(a) * 4), dy: Math.round(Math.sin(a) * 3), dir: Math.sin(a) > 0 ? -1 : 1 };
+  }
+
+  function dance(f, dt) {
+    const o = danceOffset();
+    const tx = f.slot.x + o.dx, ty = f.slot.y + o.dy;
+    const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy);
+    if (f.inPlace && d > 12) f.inPlace = false;
+    if (!f.inPlace) {
+      const sp = Math.max(14, f.sp.speed * 2.2);
+      f.vx += (dx / (d || 1) * sp - f.vx) * 4 * dt;
+      f.vy += (dy / (d || 1) * sp - f.vy) * 4 * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      if (f.vx > 1) f.dir = 1; else if (f.vx < -1) f.dir = -1;
+      f.phase += dt * 6;
+      if (d < 3) f.inPlace = true;
+    } else {
+      const k = Math.min(1, dt * 14);
+      f.x += dx * k; f.y += dy * k; f.vx = 0; f.vy = 0;
+      f.dir = o.dir;
+      f.phase = disco.beats * 2;
+    }
+    if (f.type === 'puffer') f.puffT = (disco.beats % 4) < 1 ? 0.1 : 0;
+  }
+
+  function startDisco() {
+    disco.active = true;
+    disco.start = performance.now() + 60;
+    disco.elapsed = 0; disco.beats = 0;
+    assignSlots();
+    btnDisco.setAttribute('aria-pressed', 'true');
+    float('DISCO!', lw / 2, swimTop + 24, { size: 20, max: 1.8, font: 'display', color: '#f6757a' });
+    startMusic();
+  }
+  function stopDisco() {
+    disco.active = false;
+    stopMusic();
+    btnDisco.setAttribute('aria-pressed', 'false');
+    btnDisco.textContent = 'Disco';
+    for (const f of fish) { f.slot = null; f.inPlace = false; pickWander(f); }
+  }
+  function updateDisco(dt) {
+    disco.ballY += ((disco.active ? surfaceY + 9 : -14) - disco.ballY) * Math.min(1, dt * 3);
+    discoAmt += ((disco.active ? 1 : 0) - discoAmt) * Math.min(1, dt * 3);
+    if (!disco.active) return;
+    disco.elapsed = Math.max(0, (performance.now() - disco.start) / 1000);
+    disco.beats = disco.elapsed / BEAT;
+    const left = Math.ceil(DISCO_LEN - disco.elapsed);
+    if (left <= 0) { stopDisco(); return; }
+    const label = `Disco ${left}s`;
+    if (btnDisco.textContent !== label) btnDisco.textContent = label;
+  }
+
+  // chiptune disco loop, 120 bpm, scheduled slightly ahead on the audio clock
+  let musicTimer = null, nextStep = 0, stepIdx = 0, noiseBuf = null;
+  const BASS = [55, 55, 110, 55, 65.4, 65.4, 130.8, 65.4, 73.4, 73.4, 146.8, 73.4, 65.4, 65.4, 130.8, 98];
+  const LEAD = [440, 523.3, 659.3, 784, 659.3, 523.3, 587.3, 698.5];
+  function hat(delay) {
+    if (!soundOn || !actx || actx.state !== 'running') return;
+    if (!noiseBuf) {
+      noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.05), actx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const t0 = actx.currentTime + delay;
+    const src = actx.createBufferSource(), hp = actx.createBiquadFilter(), g = actx.createGain();
+    src.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.value = 6000;
+    g.gain.setValueAtTime(0.05, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04);
+    src.connect(hp).connect(g).connect(actx.destination);
+    src.start(t0); src.stop(t0 + 0.05);
+  }
+  function playStep(i, delay) {
+    if (i % 2 === 0) tone('sine', 150, 45, 0.14, 0.32, delay); else hat(delay);
+    const b = BASS[i % 16] * 2;
+    tone('square', b, b, 0.2, 0.03, delay);
+    if (Math.floor(i / 16) % 2 === 1 && i % 2 === 1) { const l = LEAD[(i >> 1) % 8]; tone('triangle', l, l, 0.14, 0.05, delay); }
+  }
+  function scheduleMusic() {
+    if (!disco.active || !soundOn || !actx) { stopMusic(); return; }
+    while (nextStep < actx.currentTime + 0.15) {
+      playStep(stepIdx, Math.max(0, nextStep - actx.currentTime));
+      nextStep += STEP; stepIdx++;
+    }
+  }
+  function startMusic() {
+    stopMusic();
+    if (!soundOn || !disco.active || !audio()) return;
+    const el = (performance.now() - disco.start) / 1000;
+    stepIdx = Math.max(0, Math.ceil(el / STEP));
+    nextStep = actx.currentTime + Math.max(0.01, stepIdx * STEP - el);
+    musicTimer = setInterval(scheduleMusic, 25);
+  }
+  function stopMusic() { if (musicTimer) clearInterval(musicTimer); musicTimer = null; }
+
+  function blob(cx, cy, r, color) {
+    lctx.fillStyle = '#' + color;
+    for (let dy = -r; dy <= r; dy++) {
+      const hw = Math.round(Math.sqrt(r * r - dy * dy));
+      lctx.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2 + 1, 1);
+    }
+  }
+  function drawDiscoLights() {
+    const a = discoAmt;
+    lctx.fillStyle = `rgba(46,16,72,${0.62 * a})`;
+    lctx.fillRect(0, 0, lw, lh);
+    lctx.globalCompositeOperation = 'lighter';
+    const cols = ['ff0044', '2ce8f5', 'fee761', 'b55088', '63c74d'];
+    const shift = Math.floor(disco.beats / 2);
+    for (let i = 0; i < 4; i++) {
+      lctx.globalAlpha = 0.2 * a;
+      blob(lw * (0.5 + 0.38 * Math.sin(t * 0.7 + i * 1.9)), lh * (0.45 + 0.25 * Math.sin(t * 0.9 + i * 2.7)), 16 + (i % 2) * 7, cols[(i + shift) % cols.length]);
+    }
+    const beat = Math.floor(disco.beats);
+    reflections.forEach((r, i) => {
+      if (hash(i, beat, 3) < 0.35) return;
+      lctx.globalAlpha = 0.9 * a;
+      lctx.fillStyle = '#' + r.c;
+      const x = ((r.x * lw + t * 10) % lw + lw) % lw;
+      lctx.fillRect(Math.round(x), Math.round(surfaceY + r.y * (sandTop - surfaceY + 8)), r.s, r.s);
+    });
+    lctx.globalAlpha = 1;
+    lctx.globalCompositeOperation = 'source-over';
+  }
+  function drawBall() {
+    const cx = Math.round(lw / 2), cy = Math.round(disco.ballY), r = 6;
+    if (cy < -r - 2) return;
+    lctx.fillStyle = '#8b9bb4';
+    lctx.fillRect(cx, 0, 1, Math.max(0, cy - r));
+    const rot = Math.floor(t * 6), flick = Math.floor(t * 10);
+    for (let dy = -r - 1; dy <= r + 1; dy++) for (let dx = -r - 1; dx <= r + 1; dx++) {
+      const d2 = dx * dx + dy * dy;
+      let c;
+      if (d2 <= (r + 0.5) ** 2) {
+        const fx = Math.floor((dx + rot + 40) / 2), fy = Math.floor((dy + 40) / 2);
+        c = (fx + fy) % 2 ? 'c0cbdc' : '8b9bb4';
+        if (dx + dy > 4) c = '5a6988';
+        if (hash(fx, fy, flick) > 0.88) c = 'ffffff';
+      } else if (d2 <= (r + 1.5) ** 2) c = INK;
+      else continue;
+      px(cx + dx, cy + dy, '#' + c);
+    }
+    if (disco.active && disco.beats % 1 < 0.25) {
+      const a = Math.floor(disco.beats) * 2.1, sx = cx + Math.round(Math.cos(a) * (r + 3)), sy = cy + Math.round(Math.sin(a) * (r + 3));
+      px(sx, sy, '#ffffff'); px(sx - 1, sy, '#ffffff'); px(sx + 1, sy, '#ffffff'); px(sx, sy - 1, '#ffffff'); px(sx, sy + 1, '#ffffff');
+    }
+  }
+
+  // ---------- skull cave ----------
+  const skull = { back: null, front: null, x0: 0, y0: 0, w: 34, h: 30, home: { x: 0, y: 0 } };
+  function buildSkull() {
+    const w = skull.w, h = skull.h, cx = 16.5;
+    const inside = (x, y) => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return false;
+      const cr = ((x - cx) / 16) ** 2 + ((y - 12) / 12.5) ** 2 <= 1 && y <= 20;
+      const jaw = y >= 16 && Math.abs(x - cx) <= lerp(12.5, 9.5, (y - 16) / (h - 16));
+      return cr || jaw;
+    };
+    const socket = (x, y) => ((x - 9.5) / 4.6) ** 2 + ((y - 13) / 3.6) ** 2 <= 1 || ((x - 23.5) / 4.6) ** 2 + ((y - 13) / 3.6) ** 2 <= 1;
+    const nose = (x, y) => (y === 17 && x >= 16 && x <= 17) || (y === 18 && x >= 15 && x <= 18) || (y === 19 && x >= 16 && x <= 17);
+    const mouth = (x, y) => y >= 21 && y <= h - 2 && x >= 9 && x <= 24;
+    const tooth = (x, y) => x >= 10 && x <= 23 && ((y >= 21 && y <= 22 && (x - 10) % 3 !== 2) || (y >= h - 3 && y <= h - 2 && (x - 11) % 3 !== 2));
+    const crack = new Set(['21,2', '21,3', '22,4', '22,5', '21,6', '23,6', '24,7']);
+    const mk = () => { const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; return c; };
+    const back = mk(), front = mk();
+    const bgc = back.getContext('2d'), fgc = front.getContext('2d');
+    const put = (g, x, y, c) => { g.fillStyle = '#' + c; g.fillRect(x + 1, y + 1, 1, 1); };
+    for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) {
+      if (!inside(x, y)) {
+        if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) put(bgc, x, y, INK);
+        continue;
+      }
+      if (mouth(x, y)) {
+        put(bgc, x, y, '0d0a16');
+        if (tooth(x, y)) put(fgc, x, y, 'c0cbdc');
+        continue;
+      }
+      if (socket(x, y) || nose(x, y) || crack.has(x + ',' + y)) { put(bgc, x, y, INK); continue; }
+      const light = -((x - cx) / 16) * 0.55 - ((y - 12) / 12.5) * 0.75;
+      const th = BAYER[y & 3][x & 3] / 16;
+      let c = '8b9bb4';
+      if (light > 0.35 + th * 0.3) c = 'c0cbdc';
+      else if (light < -0.25 - th * 0.35) c = '5a6988';
+      if (y < 7 && hash(x, y, 4) < 0.18) c = hash(x, y, 9) < 0.5 ? '3e8948' : '63c74d';
+      put(bgc, x, y, c);
+    }
+    skull.back = back; skull.front = front;
+    const sx = Math.max(19, Math.round(lw * 0.15));
+    skull.x0 = sx - 17; skull.y0 = sandY(sx) - h + 2;
+    skull.home.x = skull.x0 + 1 + cx; skull.home.y = skull.y0 + 1 + 25;
+  }
+
+  // ---------- the lurker (an anglerfish that lives in the skull) ----------
+  const LURK = {
+    tailA: ['...', '...', '...', 'f..', 'ff.', '.ff', '.ff', 'ff.', 'f..', '...'],
+    tailB: ['...', '...', '...', '...', '...', 'fff', 'fff', '...', '...', '...'],
+    body: ['........LL.', '......kk.L.', '.....k.....', '.bbbbbk....', 'bbbbbbbbb..', 'bbbbbbbebb.', 'bbbbbbbbbbw', 'bbbbbbbwbwb', 'lllllllllb.', '..lllll....']
+  };
+  const LURK_PAL = { b: '262b44', l: '3a4466', f: '3a4466', e: 'fee761', w: 'ffffff', k: '5a6988', L: 'fee761', o: INK };
+  const lurker = { state: 'hide', x: 0, y: 0, vx: 0, vy: 0, dir: 1, t: rand(4, 8), phase: 0, blink: 3, tx: 0, ty: 0, target: null, sprites: null };
+  let hoverLurker = false;
+  function buildLurker() {
+    const A = LURK.tailA.map((tl, i) => tl + LURK.body[i]), B = LURK.tailB.map((tl, i) => tl + LURK.body[i]);
+    lurker.sprites = { A: compile(A, LURK_PAL, { bare: 'kL' }), B: compile(B, LURK_PAL, { bare: 'kL' }), glow: compileGlow(A, 'eL', 'fee761') };
+  }
+  const lurkerOut = () => lurker.state !== 'hide';
+  const lurkerSprite = () => Math.floor(lurker.phase) % 2 ? lurker.sprites.B : lurker.sprites.A;
+
+  function updateLurker(dt) {
+    const L = lurker, home = skull.home;
+    L.t -= dt; L.blink -= dt;
+    if (L.blink < -0.15) L.blink = rand(2.5, 5);
+    if ((L.state === 'hide' || L.state === 'peek') && !disco.active) {
+      let best = null, bd = 24 * 24;
+      for (const p of food) { const d = (p.x - home.x) ** 2 + (p.y - home.y) ** 2; if (d < bd) { bd = d; best = p; } }
+      if (best) { L.state = 'snap'; L.target = best; }
+    }
+    let speed = 0;
+    if (L.state === 'hide') {
+      L.x = home.x; L.y = home.y; L.vx = L.vy = 0;
+      if (L.t <= 0 && !disco.active) {
+        L.dir = Math.random() < 0.5 ? -1 : 1;
+        if (night > 0.6) { L.state = 'prowl'; L.t = rand(12, 20); L.tx = rand(10, lw - 10); L.ty = rand((swimTop + swimBottom) / 2, swimBottom); }
+        else { L.state = 'peek'; L.t = rand(2, 3.5); }
+      }
+      return;
+    }
+    if (L.state === 'peek') {
+      L.tx = home.x + L.dir * 8; L.ty = home.y; speed = 5;
+      if (L.t <= 0 || disco.active) L.state = 'return';
+    } else if (L.state === 'prowl') {
+      speed = 6;
+      if (Math.hypot(L.tx - L.x, L.ty - L.y) < 4) { L.tx = rand(10, lw - 10); L.ty = rand((swimTop + swimBottom) / 2, swimBottom); }
+      if (L.t <= 0 || night < 0.3 || disco.active) L.state = 'return';
+    } else if (L.state === 'snap') {
+      speed = 26;
+      if (!food.includes(L.target)) L.state = 'return';
+      else {
+        L.dir = L.target.x >= L.x ? 1 : -1;
+        L.tx = L.target.x - L.dir * 5; L.ty = L.target.y;
+        if (Math.abs(L.target.x - (L.x + L.dir * 6)) < 3 && Math.abs(L.target.y - L.y) < 4) {
+          removeFlakes([L.target]);
+          tone('square', 220, 90, 0.08, 0.06);
+          float('CHOMP', L.x, L.y - 9, { size: 10, max: 1, font: 'display', color: '#fee761' });
+          L.state = 'return';
+        }
+      }
+    }
+    if (L.state === 'return') {
+      speed = 12; L.tx = home.x; L.ty = home.y;
+      if (Math.hypot(home.x - L.x, home.y - L.y) < 1.5) { L.state = 'hide'; L.t = night > 0.6 ? rand(4, 8) : rand(8, 16); return; }
+    }
+    const dx = L.tx - L.x, dy = L.ty - L.y, d = Math.hypot(dx, dy) || 1;
+    const want = speed * Math.min(1, d / 10 + 0.2);
+    L.vx += (dx / d * want - L.vx) * 3 * dt;
+    L.vy += (dy / d * want - L.vy) * 3 * dt;
+    L.x = clamp(L.x + L.vx * dt, 4, lw - 4);
+    L.y += L.vy * dt;
+    if (L.state === 'prowl') L.y = clamp(L.y, swimTop, sandY(L.x) - 5);
+    if (L.state !== 'snap') { if (L.vx > 0.6) L.dir = 1; else if (L.vx < -0.6) L.dir = -1; }
+    L.phase += dt * (1.5 + Math.hypot(L.vx, L.vy) * 0.2);
+  }
+
+  function lurkerHit(mx, my) {
+    if (lurkerOut()) return Math.abs(mx - lurker.x) < 8 && Math.abs(my - lurker.y) < 6;
+    return Math.abs(mx - skull.home.x) < 7 && Math.abs(my - skull.home.y) < 4;
+  }
+  function pokeLurker() {
+    float('...', lurkerOut() ? lurker.x : skull.home.x, (lurkerOut() ? lurker.y : skull.home.y) - 8, { size: 14, max: 1.4, font: 'display', color: '#fee761' });
+    if (lurkerOut()) { lurker.state = 'return'; lurker.t = 0; }
+    else lurker.blink = -0.12;
+    tone('triangle', 110, 80, 0.25, 0.12);
+  }
+
+  function drawLurkerGlow() {
+    if (lurkerOut()) {
+      const g = lurker.sprites.glow;
+      lctx.globalAlpha = (0.25 + 0.45 * Math.max(night, discoAmt)) * (0.8 + 0.2 * Math.sin(t * 2.3));
+      drawSprite(g.halo, lurker.x, lurker.y, lurker.dir);
+      lctx.globalAlpha = 1;
+      drawSprite(g.strand, lurker.x, lurker.y, lurker.dir);
+      return;
+    }
+    const open = disco.active ? (disco.beats % 1) < 0.5 : lurker.blink > 0;
+    if (!open) return;
+    let look = 0, best = 45 * 45;
+    for (const f of fish) { const d = (f.x - skull.home.x) ** 2 + (f.y - skull.home.y) ** 2; if (d < best) { best = d; look = Math.sign(f.x - skull.home.x); } }
+    const ex = Math.round(skull.home.x) + look, ey = Math.round(skull.home.y) - 1;
+    lctx.globalAlpha = 0.3 + 0.3 * night;
+    lctx.fillStyle = '#fee761';
+    lctx.fillRect(ex - 3, ey - 1, 3, 3); lctx.fillRect(ex + 1, ey - 1, 3, 3);
+    lctx.globalAlpha = 1;
+    px(ex - 2, ey, '#fee761'); px(ex + 2, ey, '#fee761');
+  }
+
+  let t = 0, last = performance.now(), bubbleAcc = 0;
+
+  function update(dt) {
+    t += dt;
+    night += (nightTarget - night) * Math.min(1, dt * 1.5);
+    shake = Math.max(0, shake - dt);
+    updateDisco(dt);
+    updateLurker(dt);
+
+    school.t -= dt;
+    if (school.t <= 0) { school.x = rand(lw * 0.15, lw * 0.85); school.y = rand(swimTop + 8, swimBottom - 8); school.t = rand(4, 8); }
+
+    for (const f of fish) updateFish(f, dt);
+
+    for (let i = food.length - 1; i >= 0; i--) {
+      const p = food[i], floor = sandY(p.x) - 1;
+      if (p.y < floor) {
+        p.vy += (5 - p.vy) * Math.min(1, dt * 2);
+        p.y = Math.min(floor, p.y + p.vy * dt);
+        p.x += Math.sin(t * 2 + p.seed) * 2 * dt;
+      } else { p.y = floor; p.rest += dt; if (p.rest > 14) food.splice(i, 1); }
+    }
+
+    bubbleAcc += dt * (reduceMotion ? 2 : 5) * (1 - night * 0.5);
+    while (bubbleAcc > 1) {
+      bubbleAcc -= 1;
+      bubbles.push({ x: airStoneX + rand(-1, 1), y: sandY(airStoneX) - 3, size: pick([1, 1, 2, 2, 3]), vy: rand(10, 20), ph: rand(0, 6) });
+    }
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.y -= b.vy * dt; b.ph += dt * 3; b.x += Math.sin(b.ph) * 3 * dt;
+      if (b.y < surfaceY + 1) bubbles.splice(i, 1);
+    }
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const s = sparkles[i];
+      s.life += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy *= 0.98;
+      if (s.life > s.max) sparkles.splice(i, 1);
+    }
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      const fl = floaters[i];
+      fl.life += dt; fl.y -= 4 * dt;
+      if (fl.life > fl.max) floaters.splice(i, 1);
+    }
+    if (chest.openT > 0) chest.openT -= dt;
+
+    if (night > 0.8) {
+      zTimer -= dt;
+      if (zTimer <= 0) {
+        zTimer = rand(1.5, 3);
+        const sleepy = fish.filter(f => f.type !== 'tetra');
+        if (sleepy.length) { const f = pick(sleepy); float('z', f.x + f.dir * 4, f.y - 6, { size: 12, max: 1.8, color: '#c0cbdc', font: 'display' }); }
+      }
+    }
+  }
+
+  function drawLow() {
+    const tq = Math.floor(t * 6) / 6;
+    lctx.drawImage(bg, 0, 0);
+    drawPlants(false, tq);
+
+    lctx.drawImage(skull.back, skull.x0, skull.y0);
+    if (lurkerOut()) drawSprite(lurkerSprite(), lurker.x, lurker.y, lurker.dir);
+    lctx.drawImage(skull.front, skull.x0, skull.y0);
+
+    const cs = chest.openT > 0 ? MISC.chestOpen : MISC.chestClosed;
+    lctx.drawImage(cs.r, chest.x - 7, chest.y - 11);
+    if (chest.openT > 0 && Math.floor(t * 8) % 2) px(chest.x - 4 + Math.floor(t * 3) % 9, chest.y - 8, '#ffffff');
+
+    for (const p of food) {
+      if (p.rest > 10 && Math.floor(t * 8) % 2) continue;
+      px(Math.round(p.x), Math.round(p.y), p.c);
+    }
+
+    for (const f of fish) {
+      const s = sprite(f);
+      let hop = 0;
+      if (f.hello > 1.7) hop = -Math.round(Math.abs(Math.sin((2.5 - f.hello) * 8)) * 3);
+      drawSprite(s, f.x, f.y + hop, f.dir);
+    }
+
+    for (const b of bubbles) {
+      const s = b.size === 1 ? MISC.bubble1 : b.size === 2 ? MISC.bubble2 : MISC.bubble3;
+      lctx.drawImage(s.r, Math.round(b.x - s.w / 2), Math.round(b.y - s.h / 2));
+    }
+    for (const s of sparkles) {
+      if (Math.floor((s.life + s.x) * 10) % 3 === 0) continue;
+      px(Math.round(s.x), Math.round(s.y), s.life % 0.3 < 0.15 ? '#fee761' : '#ffffff');
+    }
+
+    drawPlants(true, tq);
+
+    // surface
+    for (let x = 0; x < lw; x++) {
+      const up = Math.sin(x * 0.35 + t * 2.5) + Math.sin(x * 0.13 - t * 1.3) > 0.6;
+      px(x, surfaceY - (up ? 1 : 0), Math.sin(x * 1.7 + Math.floor(t * 4)) > 0.96 ? '#ffffff' : '#2ce8f5');
+    }
+
+    const nightA = 0.62 * night * (1 - discoAmt);
+    if (nightA > 0.01) {
+      lctx.fillStyle = `rgba(24,20,37,${nightA})`;
+      lctx.fillRect(0, 0, lw, lh);
+    }
+    if (discoAmt > 0.01) drawDiscoLights();
+    drawLurkerGlow();
+    // neon strands: always lit, halo pulses and gets stronger in the dark
+    for (const f of fish) {
+      if (f.type !== 'tetra') continue;
+      const g = f.sprites.glow;
+      lctx.globalAlpha = (0.22 + 0.5 * Math.max(night, discoAmt)) * (0.85 + 0.15 * Math.sin(t * 3 + f.offX));
+      drawSprite(g.halo, f.x, f.y, f.dir);
+      lctx.globalAlpha = 1;
+      drawSprite(g.strand, f.x, f.y, f.dir);
+    }
+    drawBall();
+
+    for (const f of fish) {
+      const s = sprite(f);
+      if (f.startled > 0.7) lctx.drawImage(MISC.bang.r, Math.round(f.x - 1), Math.round(f.y - s.h / 2 - 8));
+      else if (f.hello > 0) {
+        const rise = Math.floor((2.5 - f.hello) * 3);
+        lctx.drawImage(MISC.heart.r, Math.round(f.x - 3), Math.round(f.y - s.h / 2 - 7 - rise));
+      }
+    }
+  }
+
+  function snap(v) { return Math.round(v); }
+
+  function drawLabel(f) {
+    const s = sprite(f);
+    const status = f.fullness > 0.7 ? 'full' : f.fullness > 0.3 ? 'peckish' : 'hungry';
+    drawBox(f.x * K, f.y * K, s.h / 2 * K, f.name, `${f.sp.label} · ${status} · ${f.eaten} ${f.eaten === 1 ? 'flake' : 'flakes'}`);
+  }
+  function drawLurkerLabel() {
+    const out = lurkerOut();
+    drawBox((out ? lurker.x : skull.home.x) * K, (out ? lurker.y : skull.home.y) * K, 6 * K, '???', out ? 'anglerfish · lurking' : 'something is watching');
+  }
+  function drawBox(sx, sy, halfH, l1, l2) {
+    ctx.font = '16px DotGothic16, monospace';
+    const w1 = ctx.measureText(l1).width, w2 = ctx.measureText(l2).width;
+    const bw = snap(Math.max(w1, w2) + 24), bh = 52;
+    let bx = snap(clamp(sx - bw / 2, 10, W - bw - 10));
+    let by = snap(sy - halfH - bh - 14);
+    if (by < 10) by = snap(sy + halfH + 14);
+    ctx.fillStyle = '#181425'; ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = '#262b44'; ctx.fillRect(bx + 3, by + 3, bw - 6, bh - 6);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fee761'; ctx.fillText(l1, bx + 12, by + 22);
+    ctx.fillStyle = '#c0cbdc'; ctx.fillText(l2, bx + 12, by + 42);
+  }
+
+  function draw() {
+    drawLow();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#181425'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const ox = shake > 0 ? Math.round(rand(-1, 1) * 2 * shake * 2) * P : 0;
+    const oy = shake > 0 ? Math.round(rand(-1, 1) * shake * 2) * P : 0;
+    ctx.drawImage(low, ox, oy, lw * P, lh * P);
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (const f of fish) if (f === hoverFish || f.hello > 0) drawLabel(f);
+    if (hoverLurker) drawLurkerLabel();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const fl of floaters) {
+      if (fl.life > fl.max * 0.7 && Math.floor(fl.life * 10) % 2) continue;
+      ctx.font = fl.font === 'display' ? `${fl.size}px "Press Start 2P", monospace` : `${fl.size}px DotGothic16, monospace`;
+      const x = snap(clamp(fl.x * K, 110, W - 110)), y = snap(fl.y * K);
+      ctx.fillStyle = '#181425'; ctx.fillText(fl.text, x + 2, y + 2);
+      ctx.fillStyle = fl.color; ctx.fillText(fl.text, x, y);
+    }
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- input ----------
+  const btnFeed = document.getElementById('btnFeed');
+  const btnAdd = document.getElementById('btnAdd');
+  const btnLights = document.getElementById('btnLights');
+  const btnSound = document.getElementById('btnSound');
+  const btnDisco = document.getElementById('btnDisco');
+
+  function lowPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) / K, (e.clientY - r.top) / K];
+  }
+  // Press = a pinch of food; drag = a trail of food; two quick taps in one spot = knock on the glass.
+  const DOUBLE_MS = 350, DOUBLE_DIST = 10, TRAIL_STEP = 2.5;
+  let drag = null, lastTap = null;
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    audio();
+    const [mx, my] = lowPos(e);
+    const now = performance.now();
+
+    if (lastTap && now - lastTap.t < DOUBLE_MS && Math.hypot(mx - lastTap.x, my - lastTap.y) < DOUBLE_DIST) {
+      removeFlakes(lastTap.flakes);
+      lastTap = null; drag = null;
+      tapGlass(mx, my);
+      return;
+    }
+
+    const tap = { t: now, x: mx, y: my, flakes: [] };
+    lastTap = tap;
+    if (chestHit(mx, my)) { openChest(); return; }
+    if (lurkerHit(mx, my)) { pokeLurker(); return; }
+    const f = fishHit(mx, my);
+    if (f) sayHi(f);
+    else tap.flakes = dropFood(mx, my, 2, { spread: 1.5 });
+    drag = { id: e.pointerId, x: mx, y: my, travelled: 0, carry: 0, lastSound: now, notes: 0 };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const [mx, my] = lowPos(e);
+    if (drag && e.pointerId === drag.id) {
+      const dx = mx - drag.x, dy = my - drag.y, d = Math.hypot(dx, dy);
+      if (d === 0) return;
+      drag.travelled += d;
+      if (drag.travelled > DOUBLE_DIST) lastTap = null;
+      let along = TRAIL_STEP - drag.carry;
+      while (along <= d) {
+        const now = performance.now();
+        const sound = now - drag.lastSound > 90;
+        if (sound) { drag.lastSound = now; drag.notes++; }
+        dropFood(drag.x + dx * along / d, drag.y + dy * along / d, 1,
+          { spread: 0.6, sound, pitch: 0.8 + (drag.notes % 8) * 0.07 });
+        along += TRAIL_STEP;
+      }
+      drag.carry = d - (along - TRAIL_STEP);
+      drag.x = mx; drag.y = my;
+      hoverFish = null;
+      return;
+    }
+    if (e.pointerType === 'mouse') { hoverFish = fishHit(mx, my); hoverLurker = !hoverFish && lurkerHit(mx, my); }
+  });
+
+  const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', () => { if (!drag) { hoverFish = null; hoverLurker = false; } });
+  canvas.addEventListener('dblclick', e => e.preventDefault());
+
+  btnFeed.addEventListener('click', () => { audio(); feedRandom(); });
+  btnAdd.addEventListener('click', () => { audio(); addFish(); });
+  btnLights.addEventListener('click', () => { audio(); setNight(nightTarget < 0.5); });
+  btnDisco.addEventListener('click', () => { audio(); disco.active ? stopDisco() : startDisco(); });
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    if (soundOn) audio();
+    btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    btnSound.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (soundOn) startMusic(); else stopMusic();
+  });
+  window.addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'f') { audio(); feedRandom(); }
+    else if (k === 'a') { audio(); addFish(); }
+    else if (k === ' ') { e.preventDefault(); audio(); tapGlass(); }
+    else if (k === 'n') { audio(); setNight(nightTarget < 0.5); }
+    else if (k === 'd') { audio(); disco.active ? stopDisco() : startDisco(); }
+  });
+  window.addEventListener('resize', resize);
+
+  // ---------- start ----------
+  buildLurker();
+  resize();
+  ['goldfish', 'goldfish', 'angel', 'betta', 'puffer', 'guppy', 'guppy', 'goldfish', 'tetra', 'tetra', 'tetra', 'tetra', 'tetra']
+    .forEach(type => fish.push(makeFish(type)));
+  school.x = lw / 2; school.y = (swimTop + swimBottom) / 2;
+  updateStats();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

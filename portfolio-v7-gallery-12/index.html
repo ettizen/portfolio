@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Annette Y Lee — Product Designer</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Annette Y. Lee is a curious product designer in Los Angeles who builds things that make everyone smile." />
+
+<!-- Borel + Roboto Slab: Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Borel&family=Roboto+Slab:wght@300;400&display=swap" rel="stylesheet">
+<!-- Pretendard: jsDelivr CDN -->
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+<style>
+  :root{
+    --bg:#000000;
+    --card:#1B1B1B;
+    --accent:#FAFFB7;
+    --white:#ffffff;
+    --muted:#8C8C8C;
+    --hairline:rgba(255,255,255,.35);
+
+    --font-display:"Roboto Slab", serif;
+    --font-script:"Borel", cursive;
+    --font-body:"Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
+
+    --page:1180px;
+    --gutter:40px;
+    --card-h:440px;
+    --tall-phone-h:406px; /* --card-h minus the frame's 34px top padding */
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--white);
+    font-family:var(--font-body);
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px;}
+
+  .wrap{max-width:var(--page);margin:0 auto;padding:0 var(--gutter);}
+  html,body{overflow-x:clip;}
+
+  /* ---------- nav ---------- */
+  .navbar{
+    position:fixed;top:0;left:0;right:0;z-index:90;
+    padding-top:44px;padding-bottom:18px;
+  }
+  /* the scrolled backdrop lives on a pseudo-element so the bar itself never
+     becomes a backdrop root — that would stop the mobile dropdown's own blur
+     from reaching the page behind it */
+  .navbar::before{
+    content:"";position:absolute;inset:0;z-index:-1;
+    background:rgba(0,0,0,.72);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    opacity:0;transition:opacity .3s ease;pointer-events:none;
+  }
+  .navbar.scrolled::before{opacity:1;}
+  .nav{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:15px;letter-spacing:.01em;
+  }
+  .nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;}
+  .nav a{padding-bottom:3px;border-bottom:1px solid transparent;transition:border-color .2s,color .2s;}
+  .nav a:hover{border-bottom-color:var(--hairline);}
+  .nav a.is-active{border-bottom-color:var(--white);}
+
+  /* mobile-only trigger for the Product / Graphic / Extra dropdown */
+  .nav-menu{position:relative;}
+  .nav-toggle{
+    display:none;align-items:center;gap:5px;
+    background:none;border:0;border-bottom:1px solid transparent;margin:0;padding:0 0 3px;
+    font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;
+  }
+  .nav-toggle svg{width:15px;height:15px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease;}
+  .nav-menu.open .nav-toggle svg{transform:rotate(180deg);}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center;padding-top:170px;}
+  .hero h1{
+    font-family:var(--font-display);
+    font-weight:300;
+    font-size:clamp(30px,4.4vw,52px);
+    line-height:1.14;
+    margin:0;
+    letter-spacing:.005em;
+  }
+  .script{
+    font-family:var(--font-script);
+    font-weight:400;
+    color:var(--accent);
+    font-size:.95em;
+    line-height:1;
+  }
+  .avatar{
+    width:.78em;height:.78em;border-radius:50%;
+    display:inline-block;vertical-align:-.07em;margin:0 .12em;
+    background:url("profile-bw.png") center/cover no-repeat;
+    border:2px solid var(--accent);
+  }
+
+  .hero-sub{
+    margin:22px auto 0;max-width:none;
+    font-size:clamp(16px,1.55vw,19px);line-height:1.55;color:rgba(255,255,255,.72);
+    text-wrap:balance;
+  }
+  .tags{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:12px;}
+  .hero .tags{margin-top:28px;}
+  @media (min-width:761px){ .hero-sub{white-space:nowrap;} }
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--hairline);border-radius:999px;
+    padding:6px 12px;font-size:15px;line-height:1.5;white-space:nowrap;
+  }
+  .tag svg{width:15px;height:15px;flex:0 0 auto;stroke:var(--white);fill:none;stroke-width:1.4;}
+  .gyt-logo{width:15px;height:15px;flex:0 0 auto;object-fit:contain;display:inline-block;vertical-align:middle;}
+  .nc-id .tag .gyt-logo{width:11px;height:11px;}
+
+  /* ---------- projects ---------- */
+  .projects{padding-top:240px;}
+  .project{
+    scroll-margin-top:120px;
+    display:flex;flex-direction:column;align-items:flex-start;
+    margin-bottom:96px;
+  }
+  .label{
+    border:1px solid var(--hairline);border-radius:999px;
+    padding:6px 12px;font-size:14px;line-height:1.5;margin-bottom:16px;
+  }
+
+  .frame{
+    width:100%;
+    min-height:var(--card-h);
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+    align-items:center;
+    gap:40px;
+    background:var(--card);
+    border:1px dashed transparent;
+    border-radius:22px;
+    padding:34px 42px;
+    overflow:hidden;
+    transition:border-color .18s ease, background .18s ease;
+  }
+  .frame:hover,
+  .frame:focus-within{border-color:var(--accent);}
+
+  .shot{display:flex;align-items:center;justify-content:center;min-width:0;}
+
+  .meta{padding-left:14px;}
+  .icon{
+    width:80px;height:80px;border-radius:18px;
+    display:block;object-fit:contain;
+    margin-bottom:18px;
+  }
+  /* full-bleed app icons fill the rounded tile instead of fitting inside it */
+  .icon.cover{object-fit:cover;}
+
+  /* section subtitles inside the project list */
+  .cat-title{
+    font-family:var(--font-display);font-weight:300;
+    font-size:clamp(22px,2.6vw,30px);color:var(--white);
+    margin:0 0 42px;letter-spacing:.005em;
+  }
+  .cat-title.cat-research{margin-top:150px;}
+
+  /* two equal phones, centred and bottom-aligned — matches Earthling's pairing */
+  .phones.pair{justify-content:center;}
+  .phones.pair .phone{flex:0 1 150px;max-width:150px;}
+
+  /* Earthling thumbnails already include device frames — show them bare */
+  .phones.framed{display:flex;align-items:flex-end;justify-content:center;gap:18px;width:100%;min-width:0;}
+  .phones.framed .ph{flex:0 1 164px;min-width:0;max-width:164px;height:auto;aspect-ratio:auto;border-radius:0;}
+  .meta h2{
+    font-family:var(--font-display);font-weight:300;
+    font-size:34px;line-height:1.1;margin:0;
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  }
+  .meta h2 span{font-family:var(--font-body);font-size:15px;color:var(--muted);}
+  .meta p{margin:14px 0 0;font-size:17px;line-height:1.5;}
+
+  /* UX Research sits a step below UX Design: two smaller cards side by side,
+     shorter thumbnails, smaller icon and title */
+  .research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:96px;}
+  .research-grid .project{margin-bottom:0;}
+  .research-grid .label{font-size:13px;padding:4px 11px;margin-bottom:12px;}
+  /* each card is a compact row: a short, dimmed strip of the phones peeking up on the left,
+     the title and line on the right, so the section reads as secondary to UX Design */
+  .research-grid .frame{
+    grid-template-columns:168px minmax(0,1fr);align-items:center;align-content:center;
+    min-height:0;height:100%;gap:24px;padding:16px 22px 16px 16px;
+  }
+  .research-grid .shot{
+    height:150px;overflow:hidden;align-items:flex-start;
+    padding-top:16px;border-radius:12px;background:rgba(255,255,255,.035);
+  }
+  .research-grid .shot img{filter:brightness(.78) saturate(.85);transition:filter .25s ease;}
+  .research-grid .frame:hover .shot img,
+  .research-grid .frame:focus-visible .shot img{filter:none;}
+  .research-grid .phones{gap:8px;}
+  .research-grid .phones.pair .phone{flex:0 1 64px;max-width:64px;border-width:3px;border-radius:12px;}
+  .research-grid .phone .ph{border-radius:9px;}
+  .research-grid .phones.framed{gap:8px;align-items:flex-start;}
+  .research-grid .phones.framed .ph{flex:0 1 68px;max-width:68px;}
+  .research-grid .meta{
+    padding:0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);
+    column-gap:14px;align-items:center;
+  }
+  .research-grid .icon{width:36px;height:36px;border-radius:9px;margin:0;}
+  .research-grid .meta h2{font-size:21px;gap:10px;}
+  .research-grid .meta h2 span{font-size:13.5px;}
+  .research-grid .meta p{grid-column:1 / -1;word-break:keep-all;margin-top:10px;font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.72);}
+  .research-grid .meta p br{display:none;}
+  @media (max-width:760px){
+    .research-grid{grid-template-columns:1fr;gap:40px;}
+    .research-grid .frame{grid-template-columns:1fr;gap:18px;padding:14px 14px 20px;}
+    .research-grid .shot{height:130px;}
+  }
+
+  /* ---------- placeholder device mockups ---------- */
+  .ph{
+    background:
+      repeating-linear-gradient(135deg,#232323 0 10px,#282828 10px 20px);
+    display:flex;align-items:center;justify-content:center;
+    color:#5a5a5a;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  }
+
+  img.ph, video.ph{
+    width:100%;height:auto;display:block;object-fit:cover;
+    background:none;
+  }
+  .phone img.ph, .phone video.ph{aspect-ratio:9/19.5;}
+
+  .browser{width:100%;max-width:520px;border-radius:10px;overflow:hidden;background:#151515;border:1px solid rgba(255,255,255,.1);}
+  .browser.bare{background:none;border:0;border-radius:0;overflow:visible;}
+  .browser.bare img.ph{aspect-ratio:auto;height:auto;border-radius:10px;}
+  .browser .bar{height:22px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#1f1f1f;}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3a3a3a;}
+  .browser .ph{aspect-ratio:16/10;}
+
+  .tablet{width:100%;max-width:470px;border:9px solid #101010;border-radius:22px;background:#101010;box-shadow:0 0 0 1px rgba(255,255,255,.12);}
+  .tablet .ph{aspect-ratio:4/3;border-radius:12px;}
+
+  .phones{display:flex;align-items:flex-end;gap:18px;width:100%;min-width:0;}
+  .phone{flex:1 1 0;min-width:0;max-width:150px;border:7px solid #101010;border-radius:26px;background:#101010;box-shadow:0 0 0 1px rgba(255,255,255,.12);position:relative;}
+  .phone.sm{max-width:120px;}
+  .phone .ph{aspect-ratio:9/19.5;border-radius:19px;}
+  .phone::before{
+    content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+    width:44px;height:8px;border-radius:99px;background:#101010;z-index:2;
+  }
+  .phone.sm::before{width:34px;height:6px;}
+  /* real screenshots already include the status bar / island */
+  .phone:has(img.ph)::before,
+  .phone:has(video.ph)::before,
+  .hero-phone:has(img.ph)::before{display:none;}
+
+  .hero-phone{
+    width:360px;max-width:100%;height:var(--tall-phone-h);display:flex;position:relative;
+    overflow:hidden;
+    border:9px solid #101010;border-top-left-radius:38px;border-top-right-radius:38px;
+    background:#101010;box-shadow:0 0 0 1px rgba(255,255,255,.12);
+  }
+  .hero-phone::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:86px;height:22px;border-radius:99px;background:#101010;z-index:2;}
+  .hero-phone .ph{flex:1;height:100%;object-fit:cover;object-position:top center;border-top-left-radius:29px;border-top-right-radius:29px;}
+  .frame.tall{padding-bottom:0;}
+  .frame.tall .shot{align-self:stretch;align-items:flex-end;}
+  .frame.tall .meta{padding-bottom:34px;}
+
+
+  /* Other Sky: extension popups instead of phones */
+  .popups{display:flex;align-items:flex-end;justify-content:center;gap:18px;width:100%;min-width:0;}
+  .popup{flex:0 1 214px;min-width:0;border-radius:20px;overflow:hidden;background:#eceef2;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.5);}
+  .popup.sm{flex-basis:160px;background:#0b0d13;}
+  .popup .ph{aspect-ratio:9/14;object-fit:cover;}
+  .live-pill{display:inline-flex;align-items:center;gap:8px;margin-top:18px;border:1px solid var(--hairline);border-radius:999px;padding:5px 12px;font-size:13.5px;line-height:1.4;}
+  .live-pill i{width:7px;height:7px;border-radius:50%;background:#3CCF8E;animation:livePulse 2.2s ease-out infinite;}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(60,207,142,.55);}80%,100%{box-shadow:0 0 0 8px rgba(60,207,142,0);}}
+
+  /* ---------- graphic design gallery ----------
+     A wide grid that runs past the page column. Six columns; in each row one tile sets the
+     height with its aspect ratio and the others fill it, cropping to fit. Click opens the viewer. */
+  .graphic{padding-top:54px;scroll-margin-top:60px;}
+  .gd-wide{max-width:1600px;margin:0 auto;padding:0 var(--gutter);}
+  .gd-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;}
+  .gd-tile{
+    position:relative;display:block;width:100%;height:100%;padding:0;margin:0;
+    border:1px dashed transparent;border-radius:18px;overflow:hidden;
+    background:var(--card);cursor:zoom-in;color:var(--white);font:inherit;text-align:left;
+    transition:border-color .18s ease;
+  }
+  .gd-tile:hover,.gd-tile:focus-visible{border-color:var(--accent);}
+  .gd-tile img,.gd-tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.8,.3,1);}
+  .gd-tile:hover img,.gd-tile:hover video{transform:scale(1.025);}
+  .gd-cap{
+    position:absolute;left:0;right:0;bottom:0;z-index:1;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+    padding:48px 20px 18px;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.72) 100%);
+    opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;
+  }
+  .gd-tile:hover .gd-cap,.gd-tile:focus-visible .gd-cap{opacity:1;transform:none;}
+  .gd-cap strong{font-family:var(--font-display);font-weight:300;font-size:22px;line-height:1.15;}
+  .gd-cap span{font-size:13.5px;color:rgba(255,255,255,.78);white-space:nowrap;}
+  @media (hover:none){ .gd-cap{opacity:1;transform:none;} }
+
+  /* layout: row 1 billboard + poster, row 2 cards + Jeju, row 3 zine + kinetic type */
+  .gd-a{grid-column:span 4;aspect-ratio:3 / 2;}
+  .gd-b{grid-column:span 2;}
+  .gd-c{grid-column:span 2;}
+  .gd-d{grid-column:span 4;aspect-ratio:16 / 10;}
+  .gd-e{grid-column:span 3;aspect-ratio:1600 / 1036;}
+  .gd-f{grid-column:span 3;}
+  .gd-a img{object-position:50% 52%;}
+
+  /* project popup: the page blurs behind. A sidebar on the left holds the project's title,
+     details and description; its images stack on the right and scroll. */
+  .gd-view{
+    position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+    margin:0;padding:0;border:0;background:rgba(8,8,8,.45);color:var(--white);overflow:hidden;
+  }
+  .gd-view::backdrop{background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(26px) saturate(120%);backdrop-filter:blur(26px) saturate(120%);}
+  .gd-view[open]{display:grid;grid-template-columns:clamp(300px,26vw,380px) minmax(0,1fr);}
+  .gd-side{
+    min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:24px 30px 40px;
+    background:rgba(12,12,12,.62);border-right:1px solid rgba(255,255,255,.1);
+  }
+  .gd-nav{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--hairline);border-radius:50%;background:rgba(20,20,20,.45);cursor:pointer;transition:border-color .18s ease,background .18s ease;}
+  .gd-nav:hover{border-color:var(--accent);background:rgba(20,20,20,.7);}
+  .gd-nav svg{width:18px;height:18px;stroke:var(--white);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .gd-name{margin:40px 0 0;font-family:var(--font-display);font-weight:300;font-size:32px;line-height:1.12;letter-spacing:-.005em;}
+  .gd-kind{margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.66);}
+  .gd-facts{margin:28px 0 0;}
+  .gd-facts[hidden]{display:none;}
+  .gd-facts div{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.12);}
+  .gd-facts div:last-child{border-bottom:1px solid rgba(255,255,255,.12);}
+  .gd-facts dt{font-size:13.5px;color:rgba(255,255,255,.55);}
+  .gd-facts dd{margin:0;font-size:14.5px;line-height:1.45;}
+  .gd-about{margin-top:26px;font-size:15px;line-height:1.66;color:rgba(255,255,255,.86);}
+  .gd-about[hidden]{display:none;}
+  .gd-about p{margin:0;}
+  .gd-about p + p{margin-top:12px;}
+
+  .gd-stage{
+    min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    display:flex;flex-direction:column;align-items:center;gap:20px;
+    padding:28px 36px 64px;
+  }
+  .gd-item{width:100%;max-width:1400px;flex:0 0 auto;animation:gdIn .3s ease;}
+  .gd-item img,.gd-item video{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+  /* a project with a single picture fits it on screen instead */
+  .gd-stage.solo{justify-content:center;}
+  .gd-item img.natural{width:auto;max-width:100%;margin:0 auto;box-shadow:none;}
+  .gd-about .gd-note{font-size:.88em;opacity:.7;}
+  .gd-stage.solo .gd-item{width:auto;}
+  .gd-stage.solo .gd-item img,.gd-stage.solo .gd-item video{width:auto;max-width:100%;max-height:calc(100dvh - 56px);}
+  .gd-item.is-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+  .gd-item.is-grid .gd-item{max-width:none;}
+  @media (max-width:560px){ .gd-item.is-grid{grid-template-columns:1fr;gap:12px;} }
+  /* a small heading between groups of pictures, copied from the project's file */
+  .gd-item.gd-label{margin-top:28px;}
+  .gd-item.gd-label:first-child{margin-top:0;}
+  .gd-label h3{margin:0;font:400 15px/1.3 var(--font-body);color:rgba(255,255,255,.66);}
+  @keyframes gdIn{from{opacity:0;}to{opacity:1;}}
+
+  /* a live website inside the popup. The site keeps its fixed 1440 x 900 layout and the whole
+     frame is scaled down evenly to fit the column, like a screenshot you can click. */
+  .gd-item.is-site{max-width:1440px;}
+  .gd-site{position:relative;width:100%;aspect-ratio:var(--sw) / var(--sh);overflow:hidden;border-radius:10px;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+  .gd-site iframe{position:absolute;left:0;top:0;width:calc(var(--sw) * 1px);height:calc(var(--sh) * 1px);border:0;transform:scale(var(--k,1));transform-origin:0 0;}
+  .gd-site-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:14px;color:rgba(255,255,255,.7);}
+  .gd-site-bar a{display:inline-flex;align-items:center;gap:8px;color:var(--white);text-decoration:none;border:1px solid var(--hairline);border-radius:999px;padding:8px 14px;transition:border-color .18s ease;}
+  .gd-site-bar a:hover{border-color:var(--accent);}
+  .gd-site-bar svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+  html:has(.gd-view[open]){overflow:hidden;}
+  @media (max-width:760px){
+    /* phones: the details sit above the pictures and everything scrolls together */
+    .gd-view[open]{display:block;overflow-y:auto;}
+    .gd-side{overflow:visible;padding:16px 18px 24px;border-right:0;border-bottom:1px solid rgba(255,255,255,.1);}
+    .gd-nav{width:38px;height:38px;}
+    .gd-name{margin-top:22px;font-size:25px;}
+    .gd-facts{margin-top:20px;}
+    .gd-about{margin-top:20px;font-size:14.5px;}
+    .gd-stage{overflow:visible;padding:16px 14px 40px;gap:12px;}
+    .gd-stage.solo .gd-item img,.gd-stage.solo .gd-item video{max-height:none;}
+    .gd-site-bar span{display:none;}
+  }
+
+  @media (max-width:760px){
+    .gd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+    .gd-a,.gd-d,.gd-e,.gd-f{grid-column:span 2;}
+    .gd-b,.gd-c{grid-column:span 1;aspect-ratio:3 / 4;}
+    .gd-f{aspect-ratio:16 / 9;}
+    .gd-cap{padding:36px 14px 12px;flex-direction:column;align-items:flex-start;gap:2px;}
+    .gd-cap strong{font-size:17px;}
+    .gd-cap span{font-size:12px;}
+  }
+
+  /* ---------- playground ----------
+     Vibe-coded side projects. On wide screens the section pins to the viewport
+     and vertical scroll slides the cards sideways (JS sets the section height
+     and the track offset). Each preview is the real site in a scaled iframe. */
+  .playground{position:relative;padding-top:150px;scroll-margin-top:-40px;}
+  .pg-pinned .playground{scroll-margin-top:-110px;} /* land with the row already pinned */
+  .pg-pin{padding-bottom:20px;}
+  .pg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-bottom:34px;}
+  .pg-head .cat-title{margin:0;}
+  .pg-head p{margin:0;max-width:440px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.72);}
+
+  .pg-track{display:flex;flex-direction:column;gap:56px;max-width:var(--page);margin:0 auto;padding:0 var(--gutter);}
+  .pg-card{
+    position:relative;display:flex;flex-direction:column;
+    background:var(--card);border:1px dashed transparent;border-radius:22px;
+    padding:14px 14px 26px;
+    transition:border-color .18s ease;
+  }
+  .pg-card:hover,.pg-card:focus-within{border-color:var(--accent);}
+
+  /* the live preview: a 1280×800 page shrunk to fit the card */
+  .pg-screen{
+    position:relative;display:block;width:100%;aspect-ratio:16/10;
+    border:0;padding:0;margin:0;border-radius:12px;overflow:hidden;cursor:pointer;
+    background:var(--tint,#222);
+  }
+  .pg-screen iframe{
+    position:absolute;top:0;left:0;width:1280px;height:800px;border:0;
+    transform-origin:0 0;transform:scale(var(--s,.4));
+    pointer-events:none;
+  }
+  .pg-screen::after{ /* keeps clicks on the card, and dims the preview a touch until hover */
+    content:"";position:absolute;inset:0;border-radius:inherit;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);
+    background:rgba(0,0,0,.12);transition:background .2s ease;
+  }
+  .pg-screen:hover::after,.pg-screen:focus-visible::after{background:transparent;}
+  .pg-play-chip{
+    position:absolute;left:14px;bottom:14px;z-index:1;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 14px 8px 10px;border-radius:999px;
+    background:rgba(20,20,20,.62);color:var(--white);font:500 14px/1 var(--font-body);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease;
+  }
+  .pg-play-chip svg{width:16px;height:16px;fill:var(--accent);}
+  .pg-screen:hover .pg-play-chip,.pg-screen:focus-visible .pg-play-chip{opacity:1;transform:none;}
+
+  .pg-meta{padding:22px 12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:start;}
+  .pg-meta h3{
+    font-family:var(--font-display);font-weight:300;font-size:28px;line-height:1.1;margin:0;
+    display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  }
+  .pg-meta h3 span{font-family:var(--font-body);font-size:14px;color:var(--muted);}
+  .pg-meta .pg-desc{margin:10px 0 0;font-size:16px;line-height:1.5;}
+  .pg-meta .pg-try{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted);}
+  .pg-built{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .pg-built .tag{font-size:12.5px;padding:3px 10px;color:rgba(255,255,255,.8);}
+  .pg-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch;}
+  .pg-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:0;border-radius:12px;padding:11px 16px;white-space:nowrap;
+    font:500 14px/1 var(--font-body);color:#111;background:var(--accent);cursor:pointer;
+    transition:filter .18s ease;
+  }
+  .pg-btn:hover{filter:brightness(1.08);}
+  .pg-btn.ghost{background:none;color:var(--white);box-shadow:inset 0 0 0 1px var(--hairline);}
+  .pg-btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--white);filter:none;}
+
+  /* the empty slot at the end of the row */
+  .pg-card.soon{
+    justify-content:center;align-items:center;text-align:center;
+    background:none;border-color:var(--hairline);padding:40px 28px;min-height:220px;
+  }
+  .pg-card.soon:hover{border-color:var(--hairline);}
+  .pg-card.soon p{margin:0;font-family:var(--font-display);font-weight:300;font-size:22px;line-height:1.35;color:rgba(255,255,255,.72);}
+  .pg-card.soon .script{font-size:1.05em;}
+
+  .pg-progress{display:none;}
+
+  /* pinned, sideways version for screens with room for it */
+  .pg-pinned .playground{padding-top:110px;}
+  .pg-pinned .pg-head{margin-bottom:26px;}
+  .pg-pinned .pg-pin{
+    position:sticky;top:0;height:100vh;height:100svh;
+    display:flex;flex-direction:column;justify-content:safe center;
+    padding:100px 0 24px;overflow:hidden;
+  }
+  .pg-pinned .pg-head{width:100%;}
+  .pg-pinned .pg-track{
+    flex-direction:row;align-items:stretch;gap:32px;width:max-content;max-width:none;margin:0;
+    padding:0 max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter)));
+    will-change:transform;
+  }
+  /* pinned cards sit sideways like the project frames above: live preview left, notes right.
+     The preview is sized by both width and height so the whole card fits short laptop screens. */
+  .pg-pinned .pg-track{--pv:min(46vw, (100svh - 330px) * 1.6, 620px);}
+  .pg-pinned .pg-card{
+    display:grid;grid-template-columns:var(--pv) 290px;gap:0 26px;align-items:stretch;
+    padding:14px;flex:0 0 auto;
+    rotate:var(--tilt,0deg);opacity:var(--fade,1);
+  }
+  .pg-pinned .pg-screen{width:var(--pv);align-self:start;}
+  .pg-pinned .pg-meta{display:flex;flex-direction:column;padding:12px 12px 6px 0;}
+  .pg-pinned .pg-actions{flex-direction:row;margin-top:auto;padding-top:22px;}
+  .pg-pinned .pg-card.soon{display:flex;width:clamp(220px, 20vw, 280px);min-height:0;}
+  .pg-pinned .pg-progress{
+    display:block;position:relative;height:1px;margin-top:26px;
+    background:rgba(255,255,255,.22);
+  }
+  .pg-pinned .pg-progress i{
+    position:absolute;inset:0;background:var(--accent);
+    transform-origin:0 50%;transform:scaleX(var(--p,0));
+  }
+
+  /* full-screen player */
+  .pg-player{
+    width:min(1280px,calc(100vw - 32px));height:min(860px,calc(100vh - 32px));height:min(860px,calc(100svh - 32px));
+    max-width:none;max-height:none;padding:0;border:0;border-radius:20px;overflow:hidden;
+    background:#111;color:var(--white);
+    box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14);
+  }
+  .pg-player[open]{display:flex;flex-direction:column;}
+  .pg-player::backdrop{background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+  .pg-player-bar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 22px;border-bottom:1px solid rgba(255,255,255,.1);}
+  .pg-player-bar h3{margin:0 auto 0 0;font-family:var(--font-display);font-weight:300;font-size:19px;}
+  .pg-player-bar .pg-btn{padding:9px 14px;}
+  .pg-close{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:rgba(255,255,255,.08);cursor:pointer;}
+  .pg-close:hover{background:rgba(255,255,255,.16);}
+  .pg-close svg{width:18px;height:18px;stroke:var(--white);fill:none;stroke-width:1.8;stroke-linecap:round;}
+  .pg-player iframe{flex:1;width:100%;border:0;background:#000;}
+  html:has(.pg-player[open]){overflow:hidden;}
+
+  @media (max-width:760px){
+    .playground{padding-top:110px;}
+    .pg-track{gap:40px;}
+    .pg-meta{grid-template-columns:1fr;padding:18px 6px 0;}
+    .pg-actions{flex-direction:row;}
+    .pg-actions .pg-btn{flex:1;}
+    .pg-meta h3{font-size:24px;}
+    .pg-player{width:100vw;height:100vh;height:100dvh;border-radius:0;}
+    .pg-player-bar .pg-btn{display:none;}
+  }
+
+  /* ================= ABOUT (moved in from about.html) ================= */
+  /* ---------- portrait + intro ---------- */
+  .about-intro{padding-top:clamp(120px,14vw,200px);}
+  .about{scroll-margin-top:-50px;}
+  .intro{
+    display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);
+    gap:56px;align-items:center;
+  }
+  .portrait{
+    width:100%;height:auto;border-radius:24px;display:block;
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .intro p{font-size:17px;line-height:1.75;color:rgba(255,255,255,.76);}
+  .intro p + p{margin-top:18px;}
+  .intro b{color:var(--white);font-weight:600;}
+
+  /* ---------- ask me ---------- */
+  .ask{padding-top:clamp(110px,13vw,190px);}
+  .ask-head h2{
+    font-family:var(--font-display);font-weight:300;
+    font-size:clamp(26px,3.4vw,42px);margin:0;line-height:1.25;
+  }
+  .ask-head p{margin-top:14px;font-size:16px;color:var(--muted);}
+
+  .qgroups{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:40px;margin-top:34px;
+  }
+  .qblock + .qblock{border-left:1px solid rgba(255,255,255,.16);padding-left:40px;}
+  .qgroup-title{
+    font-family:var(--font-body);font-weight:500;
+    font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 14px;
+  }
+  .qrow{display:flex;flex-wrap:wrap;gap:10px;}
+  .q{
+    font-family:var(--font-body);font-size:15px;color:var(--white);
+    background:none;border:1px solid var(--hairline);border-radius:999px;
+    padding:9px 16px;cursor:pointer;white-space:nowrap;
+    transition:background .2s ease,border-color .2s ease,color .2s ease;
+  }
+  .q:hover{border-color:var(--accent);}
+  .q[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#111;}
+
+  .answer{
+    margin-top:26px;background:var(--card);border-radius:22px;
+    padding:clamp(24px,3vw,40px);
+  }
+  .answer[hidden]{display:none;}
+  .answer.enter{animation:rise .32s cubic-bezier(.2,.8,.3,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .answer h3{
+    font-family:var(--font-display);font-weight:300;font-size:clamp(21px,2.4vw,28px);
+    margin:0 0 16px;line-height:1.3;
+  }
+  .answer p{font-size:16.5px;line-height:1.72;color:rgba(255,255,255,.76);max-width:62ch;}
+  .answer p + p{margin-top:14px;}
+
+  /* bullet list inside an answer */
+  .answer .points{
+    list-style:none;margin:14px 0;padding:0;max-width:62ch;
+    font-size:16.5px;line-height:1.6;color:rgba(255,255,255,.76);
+  }
+  .answer .points li{position:relative;padding-left:20px;}
+  .answer .points li + li{margin-top:7px;}
+  .answer .points li::before{
+    content:"";position:absolute;left:3px;top:.68em;
+    width:6px;height:6px;border-radius:50%;background:var(--accent);
+  }
+  /* three numbered cards */
+  .trio{list-style:none;margin:18px 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;}
+  .trio li{
+    padding:16px 18px 20px;border-radius:16px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+  }
+  .trio span{display:block;font-size:12.5px;letter-spacing:.08em;color:var(--accent);margin-bottom:18px;}
+  .answer .trio b{display:block;font-family:var(--font-display);font-weight:300;font-size:clamp(18px,1.9vw,22px);line-height:1.25;text-wrap:balance;}
+  .trio i{display:block;font-style:normal;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.66);margin-top:8px;}
+  /* small pill list inside an answer */
+  .chips{list-style:none;margin:14px 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px;}
+  .chips li{border:1px solid var(--hairline);border-radius:999px;padding:5px 13px;font-size:14.5px;line-height:1.5;white-space:nowrap;}
+  .chips .more{border-style:dashed;border-color:rgba(255,255,255,.22);color:var(--muted);}
+  /* tools row: icon, name, one line each */
+  .tools{list-style:none;margin:22px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;}
+  .tools li{
+    padding:16px 16px 18px;border-radius:16px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+  }
+  .tools img{width:44px;height:44px;display:block;border-radius:22.5%;margin-bottom:14px;}
+  .tools b{display:block;font-size:15.5px;margin-bottom:5px;}
+  .tools span{display:block;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.66);}
+  .answer .points .when{color:var(--muted);font-size:.9em;white-space:nowrap;margin-left:.3em;}
+  .answer b{color:var(--white);font-weight:600;}
+  .answer .accent{color:var(--accent);}
+
+  /* strip of places inside an answer */
+  .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;}
+  .strip figure{margin:0;}
+  .strip img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:16px;}
+  .strip figcaption{margin-top:9px;font-size:13px;color:var(--muted);line-height:1.45;}
+  .strip figcaption b{display:block;color:var(--white);font-weight:500;font-size:14px;margin-bottom:2px;}
+
+  /* wall of collected things */
+  .wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px;}
+  .wall figure{margin:0;}
+  .wall figcaption{margin-top:9px;font-size:13px;color:var(--muted);line-height:1.5;}
+
+  .answer-media{margin-top:26px;}
+  .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:26px;}
+  .duo figure{margin:0;}
+  .duo figcaption{margin-top:9px;font-size:13px;color:var(--muted);line-height:1.5;}
+  /* two portrait photos: narrower block so they don't tower over the text */
+  .duo.narrow{max-width:680px;}
+
+  .ph-img{width:100%;height:auto;display:block;border-radius:16px;}
+
+  /* ---------- desk: drag the objects, click one to pick it up ---------- */
+  .desk{
+    position:relative;margin-top:22px;border-radius:18px;overflow:hidden;
+    aspect-ratio:5/3;
+    background:
+      radial-gradient(120% 90% at 50% 42%, rgba(255,255,255,.085), transparent 70%),
+      radial-gradient(rgba(255,255,255,.075) 1px, transparent 1.5px) 0 0/22px 22px,
+      #262626;
+    border:1px solid rgba(255,255,255,.09);
+    -webkit-user-select:none;user-select:none;
+  }
+  .desk.is-sized{aspect-ratio:auto;}   /* the script sets the height once it runs */
+  /* on phones the desk reaches further into the card's padding so objects have room */
+  @media (max-width:700px){.desk{margin-left:-14px;margin-right:-14px;}}
+
+  .desk-item{
+    position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;color:inherit;
+    width:var(--w,0px);height:var(--h,0px);z-index:var(--z,1);
+    transform:translate(calc(var(--x,0px) - 50%),calc(var(--y,0px) - 50%)) rotate(var(--r,0deg));
+    transition:
+      transform .6s cubic-bezier(.2,.85,.25,1),
+      width .6s cubic-bezier(.2,.85,.25,1),
+      height .6s cubic-bezier(.2,.85,.25,1),
+      opacity .3s ease;
+    cursor:inherit;touch-action:none;-webkit-tap-highlight-color:transparent;
+  }
+  .desk.no-anim .desk-item,
+  .desk-item.is-dragging{transition:opacity .3s ease;}
+  .desk-item:focus-visible{outline-offset:6px;border-radius:10px;}
+
+  .desk-art{position:absolute;inset:0;transition:transform .28s cubic-bezier(.2,.8,.3,1);}
+  .desk-item.is-hover .desk-art{transform:scale(1.045);}
+  .desk-item.is-dragging .desk-art{transform:scale(1.07) rotate(-2deg);}
+  .desk-art img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+    pointer-events:none;-webkit-user-drag:none;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));
+    transition:opacity .38s ease;
+  }
+  .desk-item.is-dragging .desk-art img{filter:drop-shadow(0 22px 22px rgba(0,0,0,.55));}
+  /* black objects need a faint rim to read against the dark desk */
+  .desk-item.rim .desk-art img{filter:drop-shadow(0 0 1px rgba(255,255,255,.4)) drop-shadow(0 10px 14px rgba(0,0,0,.5));}
+  .desk-art .s-open{opacity:0;}
+  .desk-item.has-states.is-open .s-idle{opacity:0;}
+  .desk-item.has-states.is-open .s-open{opacity:1;}
+
+  /* one object picked up: the rest step back */
+  .desk.has-open .desk-item:not(.is-open){opacity:.24;}
+  .desk.has-open .desk-item:not(.is-open).is-hover,
+  .desk.has-open .desk-item:not(.is-open).is-dragging,
+  .desk.has-open .desk-item:not(.is-open):focus-visible{opacity:.85;}
+
+  .desk-hint{
+    position:absolute;left:16px;bottom:13px;z-index:0;
+    font-size:12.5px;color:rgba(255,255,255,.42);pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .desk.has-open .desk-hint{opacity:0;}
+  .desk-tidy{
+    position:absolute;right:12px;top:12px;z-index:590;
+    border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(20,20,20,.5);
+    color:rgba(255,255,255,.75);font-family:var(--font-body);font-size:12.5px;line-height:1;
+    padding:7px 12px;cursor:pointer;transition:border-color .2s ease,color .2s ease;
+  }
+  .desk-tidy:hover{border-color:var(--accent);color:var(--white);}
+  .desk-tidy{transition:border-color .2s ease,color .2s ease,opacity .25s ease;}
+  .desk.is-narrow.has-open .desk-tidy{opacity:0;pointer-events:none;}
+
+  /* detail card */
+  .desk-card{
+    position:absolute;z-index:600;right:4%;top:50%;width:min(38%,380px);
+    padding:22px 24px 24px;border-radius:20px;
+    background:rgba(18,18,18,.8);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+    -webkit-user-select:text;user-select:text;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(-50%) translateX(14px);
+    transition:opacity .22s ease,transform .22s ease,visibility .22s;
+  }
+  .desk.has-open .desk-card{
+    opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%);
+    transition:opacity .35s ease .18s,transform .45s cubic-bezier(.2,.8,.25,1) .18s,visibility .45s;
+  }
+  .desk.is-narrow .desk-card{left:10px;right:10px;top:auto;bottom:10px;width:auto;padding:16px 18px 18px;transform:translateY(12px);}
+  .desk.is-narrow.has-open .desk-card{transform:none;}
+  .desk-kicker{font-size:12.5px;letter-spacing:.08em;color:var(--accent);margin:0 0 8px;}
+  .desk-card h4{
+    font-family:var(--font-display);font-weight:300;
+    font-size:clamp(19px,2vw,24px);line-height:1.25;margin:0 30px 10px 0;
+  }
+  .answer .desk-card p{font-size:clamp(14px,1.25vw,15.5px);line-height:1.62;color:rgba(255,255,255,.8);max-width:none;margin:0;}
+  .desk-close{
+    position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;
+    display:grid;place-items:center;padding:0;cursor:pointer;
+    background:rgba(255,255,255,.08);border:0;transition:background .2s ease;
+  }
+  .desk-close:hover{background:rgba(255,255,255,.18);}
+  .desk-close svg{width:14px;height:14px;stroke:rgba(255,255,255,.8);fill:none;stroke-width:2;stroke-linecap:round;}
+
+  /* Celsius: everything else on the desk gets the jitters, the meter charges */
+  .desk-meter{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:rgba(255,255,255,.55);}
+  .desk-meter i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;}
+  .desk-meter b{display:block;height:100%;width:100%;border-radius:inherit;background:var(--accent);animation:desk-charge 1.7s cubic-bezier(.3,.7,.2,1) .55s both;}
+  @keyframes desk-charge{from{width:6%;}to{width:100%;}}
+  @keyframes desk-jitter{
+    0%{transform:translate(0,0) rotate(0);}
+    25%{transform:translate(1.6px,-1px) rotate(.7deg);}
+    50%{transform:translate(-1.2px,1.4px) rotate(-.6deg);}
+    75%{transform:translate(1px,1.2px) rotate(.4deg);}
+    100%{transform:translate(0,0) rotate(0);}
+  }
+  .desk.is-buzzing .desk-item:not(.is-open) .desk-art{animation:desk-jitter .13s linear infinite;}
+  @keyframes can-crack{
+    0%{transform:translateY(0) rotate(0);}
+    12%{transform:translateY(-10px) rotate(-5deg);}
+    26%{transform:translateY(2px) rotate(5deg);}
+    40%{transform:translateY(-5px) rotate(-4deg);}
+    56%{transform:translateY(1px) rotate(3deg);}
+    74%{transform:translateY(-2px) rotate(-1.5deg);}
+    100%{transform:translateY(0) rotate(0);}
+  }
+  @keyframes can-hum{
+    0%{transform:translate(0,0);}33%{transform:translate(.6px,-.5px);}66%{transform:translate(-.5px,.5px);}100%{transform:translate(0,0);}
+  }
+  .desk-item[data-fx="fizz"].is-open .desk-art{animation:can-crack .75s ease-out .5s both,can-hum .1s linear 1.25s infinite;}
+  .desk-fx{position:absolute;inset:0;z-index:560;pointer-events:none;}
+  .fizz{
+    position:absolute;left:var(--ox);top:var(--oy);width:var(--s);height:var(--s);
+    margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--c);
+    animation:fizz var(--d) cubic-bezier(.12,.75,.3,1) both;
+  }
+  @keyframes fizz{
+    0%{transform:translate(0,0) scale(.3);opacity:0;}
+    12%{opacity:1;}
+    70%{opacity:.9;}
+    100%{transform:translate(var(--fx),var(--fy)) scale(1);opacity:0;}
+  }
+
+  /* posters: held up, flipping between the two prints */
+  .desk-item[data-fx="flip"].is-open .s-open{animation:poster-b 3.4s ease-in-out 1.5s infinite;}
+  .desk-item[data-fx="flip"].is-open .s-idle{animation:poster-a 3.4s ease-in-out 1.5s infinite;}
+  @keyframes poster-b{0%,42%{opacity:1;}50%,92%{opacity:0;}100%{opacity:1;}}
+  @keyframes poster-a{0%,42%{opacity:0;}50%,92%{opacity:1;}100%{opacity:0;}}
+
+  /* blanket: the studio is freezing. Everything else turns icy blue,
+     and the blanket is the one warm thing, puffing up with a glow. */
+  .desk{transition:background-color .8s ease;}
+  .desk.is-cold{background-color:#18212f;}
+  .desk-art{transition:transform .28s cubic-bezier(.2,.8,.3,1),filter .8s ease;}
+  .desk.is-cold .desk-item:not(.is-open){opacity:.5;}
+  .desk.is-cold .desk-item:not(.is-open) .desk-art{filter:grayscale(1) sepia(1) hue-rotate(165deg) saturate(1.7) brightness(.8);}
+  .desk-item[data-fx="cozy"] .desk-art::before{
+    content:"";position:absolute;inset:-45% -20%;border-radius:50%;
+    background:radial-gradient(closest-side, rgba(255,140,50,.6), rgba(255,140,50,0));
+    opacity:0;transition:opacity .8s ease;pointer-events:none;
+  }
+  .desk-item[data-fx="cozy"].is-open .desk-art::before{opacity:1;animation:blanket-glow 2.4s ease-in-out .8s infinite alternate;}
+  .desk-item[data-fx="cozy"].is-open .desk-art{animation:blanket-puff 2.4s ease-in-out .8s infinite alternate;}
+  @keyframes blanket-glow{from{transform:scale(1);}to{transform:scale(1.12);}}
+  @keyframes blanket-puff{from{transform:scale(1);}to{transform:scale(1.045);}}
+
+  /* digicam: turns to face you, presses the shutter, one soft flash */
+  @keyframes cam-snap{0%{transform:scale(1);}35%{transform:scale(.955);}100%{transform:scale(1);}}
+  .desk-item[data-fx="flash"].is-open .desk-art{animation:cam-snap .3s ease-out .52s both;}
+  .cam-flash{
+    position:absolute;inset:0;
+    background:radial-gradient(circle at var(--ox) var(--oy), #fff 0, rgba(255,255,255,.95) 9%, rgba(255,255,255,.55) 32%, rgba(255,255,255,.18) 70%, rgba(255,255,255,.06) 100%);
+    animation:cam-flash .75s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes cam-flash{0%{opacity:0;}8%{opacity:1;}100%{opacity:0;}}
+
+  /* bubbles: the bottle tips and they drift up over the whole page */
+  @keyframes bottle-sway{from{transform:rotate(-5deg);}to{transform:rotate(5deg);}}
+  .desk-item[data-fx="bubbles"].is-open .desk-art{transform-origin:50% 80%;animation:bottle-sway 1.7s ease-in-out .6s infinite alternate;}
+  .bubble-layer{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;}
+  .bubble{
+    position:absolute;left:var(--ox);top:var(--oy);width:var(--s);height:var(--s);
+    margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    pointer-events:auto;cursor:pointer;
+    animation:bubble-rise var(--d) cubic-bezier(.25,.6,.35,1) both;
+  }
+  .bubble i{
+    display:block;width:100%;height:100%;border-radius:50%;
+    background:
+      radial-gradient(circle at 30% 27%, rgba(255,255,255,.95) 0 5%, rgba(255,255,255,.3) 9%, transparent 24%),
+      radial-gradient(circle at 72% 78%, rgba(190,255,225,.35), transparent 40%),
+      radial-gradient(circle at 50% 50%, transparent 56%, rgba(170,225,255,.3) 72%, rgba(255,185,240,.42) 88%, rgba(255,255,255,.75) 100%);
+    box-shadow:inset 0 0 8px rgba(255,255,255,.35),0 0 10px rgba(180,230,255,.12);
+    animation:bubble-wobble var(--wd) ease-in-out infinite alternate;
+  }
+  @keyframes bubble-rise{
+    0%{transform:translate(0,0) scale(.15);opacity:0;}
+    7%{opacity:1;}
+    14%{transform:translate(calc(var(--dx) * .12),calc(var(--dy) * .08)) scale(1);}
+    86%{opacity:1;}
+    100%{transform:translate(var(--dx),var(--dy)) scale(1.08);opacity:0;}
+  }
+  @keyframes bubble-wobble{from{transform:translateX(calc(var(--wx) * -1));}to{transform:translateX(var(--wx));}}
+  .bubble.pop{pointer-events:none;}
+  .bubble.pop i{animation:bubble-pop .2s ease-out forwards;}
+  @keyframes bubble-pop{to{transform:scale(1.7);opacity:0;}}
+  @media (max-width:900px){
+    .intro{grid-template-columns:1fr;gap:34px;}
+    .portrait{max-width:440px;}
+    .strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .wall{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .duo{grid-template-columns:1fr;}
+    .tools{grid-template-columns:1fr;gap:8px;}
+    .trio{grid-template-columns:1fr;gap:8px;}
+    .trio li{display:flex;align-items:baseline;gap:16px;padding:14px 16px;}
+    .trio span{margin-bottom:0;}
+    .trio i{margin-top:4px;}
+    .tools li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;}
+    .tools img{margin-bottom:0;}
+    .duo.narrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+    .qgroups{grid-template-columns:1fr;gap:28px;}
+    .qblock + .qblock{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.16);padding-top:24px;}
+  }
+
+  /* ---------- footer ---------- */
+  .footer{padding-top:110px;padding-bottom:90px;}
+  .rule{height:1px;background:rgba(255,255,255,.28);margin-bottom:58px;}
+  .footer h2{
+    font-family:var(--font-display);font-weight:300;
+    font-size:clamp(28px,3.6vw,42px);margin:0 0 28px;line-height:1.3;
+  }
+  .contacts{display:flex;gap:12px;flex-wrap:wrap;}
+
+  /* ---------- foldable name card (fixed) ---------- */
+  .namecard{
+    position:fixed;top:26px;left:50%;transform:translateX(-50%);
+    z-index:100;width:min(400px,calc(100vw - 32px));
+    display:flex;flex-direction:column;align-items:center;
+  }
+
+  /* shared frosted-glass surface */
+  .glass{
+    position:relative;
+    background:rgba(58,58,58,.55);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);
+    backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .glass::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(150deg,
+      rgba(255,255,255,.60) 0%,
+      rgba(255,255,255,.14) 28%,
+      rgba(255,255,255,.04) 52%,
+      rgba(255,255,255,.16) 76%,
+      rgba(255,255,255,.48) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    pointer-events:none;
+  }
+
+  /* collapsed pill */
+  .nc-pill{
+    display:inline-flex;align-items:center;gap:12px;
+    border:0;border-radius:999px;padding:7px 16px 7px 7px;
+    font-family:var(--font-body);font-size:17px;color:var(--white);
+    cursor:pointer;transform-origin:top center;
+    transition:opacity .18s ease,transform .22s ease,visibility .22s;
+  }
+  .namecard.open .nc-pill{
+    opacity:0;visibility:hidden;pointer-events:none;transform:scale(.9);
+  }
+  /* Borel's tall ascenders/descenders inflate the line box and push the text
+     off the pill's optical center — neutralise its leading and share a baseline */
+  .nc-pill .nc-hi{display:inline-flex;align-items:baseline;gap:.28em;line-height:1;}
+  .nc-pill .script{font-size:1.02em;line-height:0;}
+  .nc-chevron{width:18px;height:18px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease;}
+  .namecard.open .nc-pill .nc-chevron{transform:rotate(180deg);}
+
+  .nc-ava{
+    border-radius:50%;flex:0 0 auto;
+    background-position:center;background-size:cover;background-repeat:no-repeat;
+    border:2px solid var(--accent);
+  }
+  .nc-ava.sm{width:32px;height:32px;background-image:url("profile-bw.png");}
+  .nc-ava.lg{width:80px;height:80px;background-image:url("profile-color.png");}
+
+  /* expanded panel — sits exactly where the pill was */
+  .nc-panel{
+    position:absolute;top:0;left:0;
+    width:100%;min-height:272px;
+    display:flex;flex-direction:column;
+    border-radius:28px;padding:18px 20px 20px;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(-6px) scale(.94);transform-origin:top center;
+    transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.3,1),visibility .26s;
+  }
+  .namecard.open .nc-panel{opacity:1;visibility:visible;pointer-events:auto;transform:none;}
+
+  .nc-status{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.62);}
+  .nc-status .dot{width:8px;height:8px;border-radius:50%;background:#7BE06A;box-shadow:0 0 8px rgba(123,224,106,.6);}
+  .nc-collapse{margin-left:auto;background:none;border:0;padding:2px;cursor:pointer;display:flex;}
+  .nc-collapse svg{width:18px;height:18px;stroke:rgba(255,255,255,.75);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+  .nc-id{display:flex;align-items:flex-end;gap:16px;margin-top:26px;}
+  .nc-id h3{
+    font-family:var(--font-script);font-weight:400;color:var(--accent);
+    font-size:29px;line-height:.78;margin:0;
+  }
+  .nc-id .tags{justify-content:flex-start;flex-wrap:nowrap;margin-top:3px;gap:7px;}
+  .nc-id .tag{font-size:11.5px;padding:4px 10px;gap:5px;}
+  .nc-id .tag svg{width:11px;height:11px;}
+
+  .nc-bio{margin:14px 0 0 10px;font-size:12.5px;line-height:1.5;}
+  .nc-bio strong{font-weight:700;}
+
+  .nc-actions{display:flex;gap:9px;margin-top:auto;padding-top:16px;}
+  .nc-btn{
+    display:flex;align-items:center;justify-content:center;
+    border:0;border-radius:12px;padding:11px 8px;
+    font-family:var(--font-body);font-size:14px;color:#111;
+    cursor:pointer;transition:filter .18s ease;
+  }
+  .nc-btn:hover{filter:brightness(1.08);}
+  .nc-btn.primary{flex:1.15;background:var(--accent);}
+  .nc-btn.secondary{flex:1;background:#C2C6AC;}
+  .nc-btn.square{flex:0 0 44px;background:#AEB29A;}
+  .nc-btn.square svg{width:17px;height:17px;stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .nc-btn.square .ic-check{display:none;}
+  .nc-btn.square.copied .ic-share{display:none;}
+  .nc-btn.square.copied .ic-check{display:block;}
+
+  /* ---------- back to top ---------- */
+  .to-top{
+    position:fixed;right:30px;bottom:30px;z-index:95;
+    width:48px;height:48px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;
+    background:rgba(58,58,58,.5);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+    opacity:0;visibility:hidden;transform:translateY(12px);
+    transition:opacity .28s ease, transform .28s ease, visibility .28s, border-color .2s ease;
+  }
+  .to-top.show{opacity:1;visibility:visible;transform:none;}
+  .to-top:hover{border-color:var(--accent);}
+  .to-top svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* ---------- scroll reveal ---------- */
+  .js-reveal .project,
+  .js-reveal .cat-research,
+  .js-reveal .footer{
+    opacity:0;transform:translateY(36px);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.2,.75,.3,1);
+    will-change:opacity,transform;
+  }
+  .js-reveal .project.in-view,
+  .js-reveal .cat-research.in-view,
+  .js-reveal .footer.in-view{opacity:1;transform:none;}
+
+  @media (prefers-reduced-motion:reduce){
+    .js-reveal .project,.js-reveal .cat-research,.js-reveal .footer{opacity:1;transform:none;}
+  }
+
+
+
+  @media (max-width:900px){
+    .hero{padding-top:100px;}
+    .projects{padding-top:150px;}
+    .frame{grid-template-columns:1fr;min-height:0;gap:28px;padding:26px;}
+    .meta{padding-left:0;}
+    .frame.tall{padding-bottom:0;}
+    .frame.tall .shot{align-self:auto;align-items:center;}
+    .frame.tall .meta{padding-bottom:0;order:-1;}
+    .hero-phone{height:auto;}
+    .hero-phone .ph{height:auto;aspect-ratio:9/15;}
+    .phones{justify-content:center;flex-wrap:wrap;}
+    .nav{gap:16px;}
+    .namecard{top:14px;}
+    .nc-pill{font-size:15px;}
+    .nc-ava.lg{width:66px;height:66px;}
+    .nc-id h3{font-size:25px;}
+    .nc-id .tags{flex-wrap:wrap;}
+    .nc-bio{font-size:12px;}
+  }
+
+  /* ---------- mobile nav: tabs fold into a dropdown ---------- */
+  @media (max-width:760px){
+    .navbar .wrap{padding:0 20px;}
+    .nav-toggle{display:inline-flex;}
+
+    .nav .nav-menu ul{
+      position:absolute;top:calc(100% + 16px);right:0;
+      flex-direction:column;gap:0;
+      min-width:156px;padding:8px;border-radius:20px;
+      background:rgba(44,44,44,.78);
+      -webkit-backdrop-filter:blur(22px) saturate(150%);
+      backdrop-filter:blur(22px) saturate(150%);
+      box-shadow:0 18px 50px rgba(0,0,0,.45);
+      opacity:0;visibility:hidden;pointer-events:none;
+      transform:translateY(-6px) scale(.96);transform-origin:top right;
+      transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.3,1),visibility .24s;
+    }
+    /* same hairline-gradient rim as the name card */
+    .nav .nav-menu ul::after{
+      content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+      background:linear-gradient(150deg,
+        rgba(255,255,255,.60) 0%,
+        rgba(255,255,255,.14) 28%,
+        rgba(255,255,255,.04) 52%,
+        rgba(255,255,255,.16) 76%,
+        rgba(255,255,255,.48) 100%);
+      -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+      mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor;mask-composite:exclude;
+      pointer-events:none;
+    }
+    .nav .nav-menu.open ul{opacity:1;visibility:visible;pointer-events:auto;transform:none;}
+
+    .nav .nav-menu li a{
+      display:block;padding:11px 14px;border:0;border-radius:12px;
+      font-size:16px;transition:background .18s ease,color .18s ease;
+    }
+    .nav .nav-menu li a:hover,
+    .nav .nav-menu li a:focus-visible{background:rgba(255,255,255,.1);}
+    .nav .nav-menu li a.is-active{color:var(--accent);}
+  }
+
+  /* small phones: tighten the pill so About and Work clear it on both sides */
+  @media (max-width:430px){
+    .navbar .wrap{padding:0 16px;}
+    .nc-pill{font-size:14px;gap:8px;padding:6px 12px 6px 6px;}
+    .nc-ava.sm{width:28px;height:28px;}
+    .nc-pill .nc-chevron{width:15px;height:15px;}
+  }
+  /* very narrow screens: the pill drops its greeting and keeps the name */
+  @media (max-width:340px){
+    /* zero-width rather than display:none, so it still anchors the baseline */
+    .nc-pill .nc-hi{gap:0;}
+    .nc-hi-pre{width:0;overflow:hidden;white-space:nowrap;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+</head>
+<body>
+
+<div class="namecard" id="namecard">
+  <button class="nc-pill glass" id="ncToggle" aria-expanded="false" aria-controls="ncPanel">
+    <span class="nc-ava sm" role="img" aria-label="Portrait placeholder"></span>
+    <span class="nc-hi"><span class="nc-hi-pre">Hi, I'm</span> <span class="script">Annette!</span></span>
+    <svg class="nc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+
+  <div class="nc-panel glass" id="ncPanel">
+    <div class="nc-status">
+      <span class="dot"></span>
+      Open to new positions!
+      <button class="nc-collapse" id="ncCollapse" aria-label="Collapse card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="nc-id">
+      <span class="nc-ava lg" role="img" aria-label="Portrait placeholder"></span>
+      <div>
+        <h3>Annette Y. Lee</h3>
+        <div class="tags">
+          <span class="tag">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            Los Angeles
+          </span>
+          <span class="tag">
+            <img class="gyt-logo" src="images/google_logo.webp" alt="" width="15" height="15">
+            Google Youth Advisor
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <p class="nc-bio">
+      <strong>Product &amp; Graphics, senior at CalArts.</strong><br>
+      Born in NewJersey, raised in Seoul and Frankfurt.<br>
+      Always curious about the world and ready to explore!
+    </p>
+
+    <div class="nc-actions">
+      <a class="nc-btn primary" href="mailto:annetteyounjilee@gmail.com">Contact me!</a>
+      <a class="nc-btn secondary" href="https://drive.google.com/file/d/1_UMbiY4OektqHOUeBPyBN-K2YTlQDhjQ/view?usp=sharing" target="_blank" rel="noopener">Read Resume</a>
+      <button class="nc-btn square" id="ncShare" aria-label="Copy portfolio link">
+        <svg class="ic-share" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+        <svg class="ic-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<header class="navbar" id="navbar">
+  <div class="wrap nav">
+    <a href="#about">About</a>
+    <div class="nav-menu" id="navMenu">
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navList">
+        Work
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ul id="navList">
+        <li><a class="is-active" href="#product">Product</a></li>
+        <li><a href="#graphic">Graphic</a></li>
+        <li><a href="#playground">Playground</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>
+      Hi, I'm <span class="avatar" role="img" aria-label="Portrait of Annette"></span> <span class="script">Annette</span>,<br>
+      a <span class="script">curious</span> product designer
+    </h1>
+    <p class="hero-sub">I get curious about what people love, then build things that make everyone smile.</p>
+
+    <div class="tags">
+      <span class="tag">
+        <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        Los Angeles
+      </span>
+      <span class="tag">
+        <svg viewBox="0 0 24 24"><path d="M12 6.5C10.5 5.2 8.4 4.7 4 5v13c4.4-.3 6.5.2 8 1.5 1.5-1.3 3.6-1.8 8-1.5V5c-4.4-.3-6.5.2-8 1.5Z"/><path d="M12 6.5v13"/></svg>
+        CalArts
+      </span>
+      <span class="tag">
+        <img class="gyt-logo" src="images/google_logo.webp" alt="" width="15" height="15">
+        Google Youth Advisor
+      </span>
+    </div>
+  </section>
+
+  <section class="wrap projects" id="product">
+
+    <h2 class="cat-title">UX Design</h2>
+
+    <!-- NiDO -->
+    <article class="project" id="nido">
+      <span class="label">Mobile App</span>
+      <a class="frame" href="nido.html">
+        <div class="shot">
+          <div class="phones">
+            <div class="phone">
+              <video class="ph" src="images/tn_nido1.mp4" poster="images/tn_nido1_poster.jpg"
+                     autoplay muted loop playsinline preload="metadata"></video>
+            </div>
+            <div class="phone sm"><img class="ph" src="images/tn_nido2.jpg" alt="NiDO welcome screen"></div>
+            <div class="phone sm"><img class="ph" src="images/tn_nido3.jpg" alt="NiDO discover screen"></div>
+          </div>
+        </div>
+        <div class="meta">
+          <img class="icon" src="images/icon_nido.png" alt="NiDO app icon">
+          <h2>NiDO <span>2025 Fall</span></h2>
+          <p>A meditation app for true sound lovers</p>
+        </div>
+      </a>
+    </article>
+
+    <!-- Other Sky -->
+    <article class="project" id="othersky">
+      <span class="label">Chrome Extension</span>
+      <a class="frame" href="othersky.html">
+        <div class="shot">
+          <div class="popups">
+            <div class="popup">
+              <video class="ph" src="images/os_scrub.mp4" poster="images/os_scrub_poster.jpg"
+                     autoplay muted loop playsinline preload="metadata"></video>
+            </div>
+            <div class="popup sm"><img class="ph" src="images/os_dark.jpg" alt="Other Sky in dark mode with the window shade down"></div>
+          </div>
+        </div>
+        <div class="meta">
+          <img class="icon" src="images/icon_othersky.png" alt="Other Sky icon">
+          <h2>Other Sky <span>2026 Fall</span></h2>
+          <p>A time zone clock for calling abroad</p>
+          <span class="live-pill"><i aria-hidden="true"></i>Live on the Chrome Web Store</span>
+        </div>
+      </a>
+    </article>
+
+    <!-- Cuebit -->
+    <article class="project" id="cuebit">
+      <span class="label">Web interface</span>
+      <a class="frame" href="cuebit.html">
+        <div class="shot">
+          <div class="browser bare">
+            <img class="ph" src="images/tn_cuebit.png" alt="Cuebit choreography workspace interface">
+          </div>
+        </div>
+        <div class="meta">
+          <img class="icon" src="images/icon_cuebit.png" alt="Cuebit app icon">
+          <h2>Cuebit <span>2026 Summer</span></h2>
+          <p>A shared workspace for choreographers</p>
+        </div>
+      </a>
+    </article>
+
+    <!-- Tsummit -->
+    <article class="project" id="tsummit">
+      <span class="label">iPad Application</span>
+      <a class="frame" href="tsummit.html">
+        <div class="shot">
+          <div class="tablet"><img class="ph" src="images/tn_tsummit.jpg" alt="Tsummit Japanese vocabulary game screen"></div>
+        </div>
+        <div class="meta">
+          <img class="icon" src="images/icon_tsummit.png" alt="Tsummit app icon">
+          <h2>Tsummit <span>2026 Summer</span></h2>
+          <p>A Learning App for Japanese Vocabularies</p>
+        </div>
+      </a>
+    </article>
+
+    <!-- MLB Fans -->
+    <article class="project" id="mlb">
+      <span class="label">Mobile App</span>
+      <a class="frame tall" href="#mlb">
+        <div class="shot">
+          <div class="hero-phone"><img class="ph" src="images/tn_mlb.jpg" alt="MLB Fans Oracle Park ballpark screen"></div>
+        </div>
+        <div class="meta">
+          <img class="icon" src="images/icon_mlb.png" alt="MLB Fans app icon">
+          <h2>MLB Fans <span>Coming soon</span></h2>
+          <p>The ultimate app for<br>Major League Baseball fan life</p>
+        </div>
+      </a>
+    </article>
+
+    <h2 class="cat-title cat-research">UX Research</h2>
+
+    <div class="research-grid">
+    <!-- BGZT Redesign -->
+    <article class="project" id="bgzt">
+      <span class="label">App Redesign</span>
+      <a class="frame" href="https://acrobat.adobe.com/id/urn:aaid:sc:US:38179672-ec20-4d47-a468-566bcc3901ec" target="_blank" rel="noopener">
+        <div class="shot">
+          <div class="phones pair">
+            <div class="phone"><img class="ph" src="images/tn_bgzt1.jpg" alt="BGZT product listing redesign"></div>
+            <div class="phone"><img class="ph" src="images/tn_bgzt2.jpg" alt="BGZT home feed redesign"></div>
+          </div>
+        </div>
+        <div class="meta">
+          <img class="icon cover" src="images/icon_bgzt.jpg" alt="BGZT app icon">
+          <h2>BGZT Redesign <span>2024 Fall</span></h2>
+          <p>A UX-research-led redesign of 번개장터, a Korean recommerce platform</p>
+        </div>
+      </a>
+    </article>
+
+    <!-- Earthling -->
+    <article class="project" id="earthling">
+      <span class="label">Service Design</span>
+      <a class="frame" href="#earthling">
+        <div class="shot">
+          <div class="phones framed">
+            <img class="ph" src="images/tn_earthling1.png" alt="Earthling profile and route screen">
+            <img class="ph" src="images/tn_earthling2.png" alt="Earthling home and daily plan screen">
+          </div>
+        </div>
+        <div class="meta">
+          <img class="icon cover" src="images/icon_earthling.png" alt="Earthling app icon">
+          <h2>Earthling <span>2024 Fall</span></h2>
+          <p>A service app for planning, recording, <br>and sharing daily local journeys</p>
+        </div>
+      </a>
+    </article>
+    </div>
+
+  </section>
+
+  <!-- Graphic design: wide gallery grid. Click a tile to view it large. -->
+  <section class="graphic" id="graphic" aria-labelledby="gdTitle">
+    <div class="wrap"><h2 class="cat-title" id="gdTitle">Graphic Design</h2></div>
+    <div class="gd-wide">
+      <div class="gd-grid" id="gdGrid">
+        <button class="gd-tile gd-a" type="button" data-project="gd-cereal" data-title="Midnight Cereal Club" data-kind="Brand identity, campaign">
+          <img src="images/gd_cereal_billboard.webp" alt="Midnight Cereal Club billboard at night: a sleeping partygoer being fed cereal by a unicorn" loading="lazy">
+          <span class="gd-cap"><strong>Midnight Cereal Club</strong><span>Brand identity, campaign</span></span>
+        </button>
+        <button class="gd-tile gd-b" type="button" data-project="gd-realname" data-title="Real Name (본명)" data-kind="Documentary, branding">
+          <img src="images/gd_realname_poster.webp" alt="Real Name documentary poster: a torn black-and-white portrait with yellow Korean title type" loading="lazy">
+          <span class="gd-cap"><strong>Real Name (본명)</strong><span>Documentary, branding</span></span>
+        </button>
+        <button class="gd-tile gd-c" type="button" data-project="gd-fwords" data-title="My 2nd Fav F*Words" data-kind="Card deck, packaging, illustration">
+          <img src="images/gd_fwords_cards.webp" alt="A hand pulling a card from a cigarette-box style pack of illustrated word cards" loading="lazy">
+          <span class="gd-cap"><strong>My 2nd Fav F*Words</strong><span>Card deck, packaging</span></span>
+        </button>
+        <button class="gd-tile gd-d" type="button" data-project="gd-sumbisori" data-title="Sumbisori" data-kind="Interactive data visualization, web">
+          <video src="images/gd_jeju_land.mp4" poster="images/gd_jeju_land_poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+          <span class="gd-cap"><strong>Sumbisori</strong><span>Interactive data visualization</span></span>
+        </button>
+        <button class="gd-tile gd-e" type="button" data-type="video" data-src="images/gd_degular_zine.mp4" data-poster="images/gd_degular_zine_poster.jpg" data-title="The Regular Degular" data-kind="Zine, editorial">
+          <video src="images/gd_degular_zine.mp4" poster="images/gd_degular_zine_poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+          <span class="gd-cap"><strong>The Regular Degular</strong><span>Zine, editorial</span></span>
+        </button>
+        <button class="gd-tile gd-f" type="button" data-project="gd-jazz" data-title="Inventing Jazz" data-kind="Motion graphics">
+          <video src="images/gd_big4_beat.mp4" poster="images/gd_big4_beat_poster.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+          <span class="gd-cap"><strong>Inventing Jazz</strong><span>Motion graphics</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Project popup. The sidebar shows the tile's title and kind. A tile with data-project also
+       opens that <template>: its [data-details] list and [data-about] text go in the sidebar, and its
+       images, videos and [data-site] websites stack in order on the right and scroll.
+       Other tiles show their one image or video. -->
+  <dialog class="gd-view" id="gdView" aria-labelledby="gdViewTitle">
+    <aside class="gd-side">
+      <button class="gd-nav" type="button" id="gdClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 class="gd-name" id="gdViewTitle"></h2>
+      <p class="gd-kind" id="gdViewKind"></p>
+      <dl class="gd-facts" id="gdFacts" hidden></dl>
+      <div class="gd-about" id="gdAbout" hidden></div>
+    </aside>
+    <div class="gd-stage" id="gdStage" tabindex="-1"></div>
+  </dialog>
+
+  <!-- ===== Project documentation: one <template> per project ===== -->
+  <template id="gd-jazz">
+    <dl data-details>
+      <div><dt>Year</dt><dd>2024</dd></div>
+      <div><dt>Tools</dt><dd>Illustrator, After Effects</dd></div>
+    </dl>
+    <div data-about>
+      <p>This is a type focused motion graphics video to celebrate the birth of jazz. The narration walks through the invention of jazz music and its essential elements narrated by the legendary trumpet player, Wynton Marsalis.</p>
+      <p>Each style frame of the video contains fonts and images that follow the vibes of classic and vintage jazz, formed with crooked and free lines.</p>
+    </div>
+    <video src="images/gd_jazz_full.mp4" poster="images/gd_jazz_full_poster.jpg" aria-label="Inventing Jazz, the full motion graphics video with narration"></video>
+  </template>
+
+  <template id="gd-realname">
+    <dl data-details>
+      <div><dt>Year</dt><dd>2026</dd></div>
+      <div><dt>Tools</dt><dd>Illustrator, Photoshop, Higgsfield</dd></div>
+    </dl>
+    <div data-about>
+      <p>REAL NAME (본명) is a graphic design project that builds the full visual identity for a fictional six-part Netflix docuseries about a wrestler who lived under three names. In 1965 he is 白山 (Hakuzan), a bare-faced national hero in Japan, and 無名 (Mumyeong, "no name"), a masked wrestler in Seoul whose mask is sewn from his mother's cotton cloth. His birth name, Baek Bong-su, is stitched inside the mask, and no one ever calls him by it.</p>
+      <p>The story draws on real history: Rikidōzan, a Korean-born wrestler who hid his roots to become Japan's postwar idol; the 1965 "wrestling is a show" scandal; and the Korea–Japan treaty signed that same year. Told sixty years later through a collector who finds the mask in a flea-market box, the series puts unreliable memory against censored records and never settles what happened on the night of August 15, 1965.</p>
+      <p>The design system works in two eras. One is invented 1965 artifacts: newspapers, a fight-card poster and an unsent letter. The other is the present-day documentary's subtitles, stamps and annotations laid over them. Using pro wrestling's language of masks, personas and staged fights, the project asks whether the show was the mask or the life outside the ring.</p>
+    </div>
+    <h3 data-label>Versions of documentary posters</h3>
+    <img src="images/gd_rn_posters.webp" alt="Two versions of the Real Name documentary poster: a wrestler's face torn with a hand-sewn mask, with 本名 and 본명 titles">
+    <h3 data-label>Netflix page mockups</h3>
+    <img src="images/gd_rn_netflix.webp" alt="Netflix home page on a TV featuring the Real Name series: a box, a rolled poster and a wrestling mask">
+    <img src="images/gd_rn_episodes.webp" alt="Real Name title card with 6 episodes, and the episode list: The Box, The Show, The Blank, Hakuzan">
+    <h3 data-label>Artifacts (Newspaper, letter)</h3>
+    <img src="images/gd_rn_artifacts.webp" alt="A 1965 Korean newspaper page about a wrestling show, and a handwritten letter">
+    <h3 data-label>Documentary scenes</h3>
+    <img src="images/gd_rn_titlecard.webp" alt="Title card: A Documentary Series, 本名 Real Name, White Mountain vs No Name">
+    <div data-grid>
+      <img src="images/gd_rn_scene02.webp" alt="Episode 1, The Box: a cardboard box, a rolled poster and a wrestling mask">
+      <img src="images/gd_rn_scene03.webp" alt="2026, Hwanghak-dong flea market, Seoul, South Korea">
+      <img src="images/gd_rn_scene04.webp" alt="The collector, Mr. Do, being interviewed">
+      <img src="images/gd_rn_scene07.webp" alt="A 1963 wrestling ring in green and red">
+      <img src="images/gd_rn_scene06.webp" alt="A map of Korea and Japan linking the two wrestlers">
+      <img src="images/gd_rn_scene05.webp" alt="The 1965 newspaper page about the wrestling scandal">
+    </div>
+  </template>
+
+  <template id="gd-cereal">
+    <dl data-details>
+      <div><dt>Year</dt><dd>2026</dd></div>
+      <div><dt>Tags</dt><dd>Graphics, branding</dd></div>
+      <div><dt>Tools</dt><dd>Illustrator, Photoshop, Figma, Midjourney</dd></div>
+    </dl>
+    <div data-about>
+      <p>A conceptual brand identity and experience for a late-night cereal bar, built around college nightlife. At 3 AM after a party there's nowhere soft to land, just loud diners and sterile fast food. Midnight Cereal Club imagines a new kind of late-night hospitality.</p>
+      <p>The brand is nostalgic, kitsch, and comforting but electric. Its voice is witty, a little delirious, and kind to the exhausted night owl, pairing streetwear with childhood sugar-rush nostalgia.</p>
+      <p class="gd-note">Most mockup bases and stock images were generated with Midjourney or Nano Banana Pro.</p>
+    </div>
+    <img src="images/gd_mcc_menu_night.webp" alt="The menu boards and an ad installed outside at night">
+    <img src="images/gd_mcc_remember.webp" alt="Do you remember sneaking into the kitchen at midnight as a kid? MCC connects that nostalgic vibe to a safe, vibrant late-night sanctuary">
+    <img src="images/gd_mcc_characters.webp" alt="Character guide: Moog, the CEO and head of milk logistics; Scratch, the official DJ and vibe director; and R.E.M, the interior designer">
+    <img src="images/gd_mcc_lineup.webp" alt="Scratch, Moog and R.E.M in a height lineup">
+    <img src="images/gd_mcc_logomark.webp" alt="Logo mark development: the swash curve of the C traced into a pair of drowsy eyes">
+    <img src="images/gd_mcc_logotype.webp" alt="The final Midnight Cereal Club logotype in cream and in yellow with pink">
+    <img src="images/gd_mcc_signage.webp" alt="Signage system: pylon sign, main signage and projecting sign on the storefront">
+    <img src="images/gd_mcc_signs.webp" alt="Lit storefront sign and projecting MCC sign at night">
+    <img src="images/gd_mcc_menu.webp" alt="Menu boards: cereals, the classic MCC bowl, milk bar and toppings">
+    <img src="images/gd_mcc_shelter.webp" alt="Bus shelter posters of a sleepy partygoer with a spoonful of cereal">
+    <img src="images/gd_mcc_billboard.webp" alt="Midnight Cereal Club billboard at night: a sleeping partygoer being fed cereal by a unicorn">
+    <img src="images/gd_mcc_polaroids.webp" alt="Three polaroids of tired night owls from the campaign">
+    <img src="images/gd_mcc_packaging.webp" alt="Packaging system: cereal kit holder, milk bottle, takeout bowl and die lines">
+    <img src="images/gd_mcc_takeout.webp" alt="The takeout bowl and milk bottle on a checkered table">
+    <img src="images/gd_mcc_boxes1.webp" alt="Scratch&#x27;s Vinyl Mix cereal box, flat and mocked up">
+    <img src="images/gd_mcc_boxes2.webp" alt="Moog&#x27;s Crunchy Milky Way and R.E.M&#x27;s Cloud 99 cereal boxes">
+    <img src="images/gd_mcc_monogram.webp" alt="MCC monogram and the drowsy-eyes logo mark">
+    <img src="images/gd_mcc_variations.webp" alt="Logo variations">
+    <img src="images/gd_mcc_pins.webp" alt="MCC pins and a 1st Visitor ribbon on a knit sweater">
+  </template>
+
+  <template id="gd-fwords">
+    <dl data-details>
+      <div><dt>Year</dt><dd>2025</dd></div>
+      <div><dt>Tags</dt><dd>Graphics, card deck</dd></div>
+      <div><dt>Tools</dt><dd>Illustrator</dd></div>
+    </dl>
+    <div data-about>
+      <p>A deck of 50 slang cards that replace cursing, so designers can blow off steam during a creative block. It's styled after a vintage cigarette pack, inspired by classmates who smoke and curse while they work.</p>
+      <p>Filter-shaped tabs sort the cards into four stages: Blank Page, Execution &amp; Craft, Critique, and To Perfection. The front has a witty expletive and the back has advice for that stage. A Crush card works like a menthol capsule: a wild card for a full reset.</p>
+    </div>
+    <img src="images/gd_fwords_01.webp" alt="My 2nd Fav F*Words cover: the cigarette-pack design with an angry cartoon girl and 50 filtered vocabularies">
+    <img src="images/gd_fwords_02.webp" alt="Sometimes you gotta just shout it out: the girl with a cigarette and a speech bubble describing the project">
+    <img src="images/gd_fwords_03.webp" alt="This deck includes: the pack, an instruction lighter, Crush wild cards and the four stage card sets with fronts and backs">
+    <img src="images/gd_fwords_04.webp" alt="The lighter-shaped How to Use card, front and back, next to a photo of a hand pulling a card from the pack">
+    <img src="images/gd_fwords_05.webp" alt="All the cards scattered in a pile on black">
+  </template>
+
+  <template id="gd-sumbisori">
+    <dl data-details>
+      <div><dt>Year</dt><dd>2025</dd></div>
+      <div><dt>Tags</dt><dd>Infographics, web interface</dd></div>
+      <div><dt>Tools</dt><dd>Illustrator, Figma</dd></div>
+    </dl>
+    <div data-about>
+      <p>An interactive data visualization about Jeju, a severely endangered Korean island dialect. Sumbisori is the sharp, whistling breath Jeju's haenyeo, the island's women divers, let out when they surface after a long dive. Here it stands for the dialect itself, gasping for air under the pressure of standardization.</p>
+      <p>Typography, React interactions and pieces of Jeju culture build a dark sea where fading words float up like bubbles.</p>
+    </div>
+    <div data-site data-src="sumbisori/index.html" data-w="1440" data-h="900" data-label="Sumbisori, the live website"></div>
+    <div data-grid>
+      <video data-loop src="images/gd_jeju_land.mp4" poster="images/gd_jeju_land_poster.jpg" aria-label="Land: volcanic hills, a tangerine tree and a house with basalt stones"></video>
+      <img src="images/gd_sb_house.webp" alt="A house built from chilgyo pieces over basalt stones: how often islanders speak Jeju at home, Moderately 40.1%">
+      <img src="images/gd_sb_trees.webp" alt="Rows of tangerine trees by age group, with falling trees and an 87.2% pie chart">
+      <video data-loop src="images/gd_sb_hills.mp4" poster="images/gd_sb_hills_poster.jpg" aria-label="An area chart of hills: daily Jeju use falling and standard Korean rising from age 60 to 10"></video>
+      <img src="images/gd_sb_diver.webp" alt="Ocean: a haenyeo diver swimming between Why, Where and What">
+      <video data-loop src="images/gd_sb_waves.mp4" poster="images/gd_sb_waves_poster.jpg" aria-label="Endangered Jeju words floating as bubbles while the diver swims through"></video>
+      <video data-loop src="images/gd_sb_dive.mp4" poster="images/gd_sb_dive_poster.jpg" aria-label="The diver descends past Jeju text, a depth gauge counting the age groups"></video>
+      <img src="images/gd_sb_araea.webp" alt="속솜ᄒᆞ라, sok.som.hɔ.ra: what the Araea vowel is and why it matters">
+    </div>
+  </template>
+
+  <!-- Playground: vibe-coded side projects -->
+  <section class="playground" id="playground" aria-labelledby="pgTitle">
+    <div class="pg-pin" id="pgPin">
+      <div class="wrap pg-head">
+        <h2 class="cat-title" id="pgTitle">Playground</h2>
+        <p>Small single-serve websites I <span class="script">vibe-coded</span> for fun. Each preview is the real site, running live. Click one to play.</p>
+      </div>
+
+      <div class="pg-track" id="pgTrack">
+
+        <article class="pg-card" data-src="playground/little-tank/index.html" data-title="Little Tank" style="--tint:#262b44">
+          <button class="pg-screen" type="button" aria-label="Play Little Tank">
+            <iframe title="Little Tank preview" tabindex="-1" aria-hidden="true" inert></iframe>
+            <span class="pg-play-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Play here</span>
+          </button>
+          <div class="pg-meta">
+            <div>
+              <h3>Little Tank <span>2026 Fall</span></h3>
+              <p class="pg-desc">A tiny pixel-art fish tank you can feed, knock on and throw a disco for.</p>
+              <p class="pg-try">Try it: drag across the water to sprinkle food, or press D for disco mode. Something lives in the skull.</p>
+              <div class="pg-built">
+                <span class="tag">Canvas 2D</span><span class="tag">Web Audio</span><span class="tag">No libraries</span>
+              </div>
+            </div>
+            <div class="pg-actions">
+              <button class="pg-btn" type="button" data-play>Play here</button>
+              <a class="pg-btn ghost" href="playground/little-tank/index.html" target="_blank" rel="noopener">Open in new tab</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pg-card" data-src="playground/should-i-go-to-bed/index.html" data-title="Should I go to bed?" style="--tint:#2b3a9e">
+          <button class="pg-screen" type="button" aria-label="Play Should I go to bed?">
+            <iframe title="Should I go to bed? preview" tabindex="-1" aria-hidden="true" inert></iframe>
+            <span class="pg-play-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Play here</span>
+          </button>
+          <div class="pg-meta">
+            <div>
+              <h3>Should I go to bed? <span>2026 Fall</span></h3>
+              <p class="pg-desc">One question, one answer, and the answer is always yes. Every excuse pulls the duvet a little higher.</p>
+              <p class="pg-try">Try it: keep pressing “But…” and see who wins after 99 rounds. The sky follows your local time.</p>
+              <div class="pg-built">
+                <span class="tag">CSS clip-path</span><span class="tag">Stop-motion steps()</span><span class="tag">Vanilla JS</span>
+              </div>
+            </div>
+            <div class="pg-actions">
+              <button class="pg-btn" type="button" data-play>Play here</button>
+              <a class="pg-btn ghost" href="playground/should-i-go-to-bed/index.html" target="_blank" rel="noopener">Open in new tab</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pg-card" data-src="playground/bloom/index.html" data-title="Bloom" style="--tint:#F4F3EE">
+          <button class="pg-screen" type="button" aria-label="Play Bloom">
+            <iframe title="Bloom preview" tabindex="-1" aria-hidden="true" inert></iframe>
+            <span class="pg-play-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Play here</span>
+          </button>
+          <div class="pg-meta">
+            <div>
+              <h3>Bloom <span>2026 Fall</span></h3>
+              <p class="pg-desc">A mind map maker where ideas grow as bubbles, joined by soft, gooey branches.</p>
+              <p class="pg-try">Try it: pick a bubble and press Tab to sprout a branch, or drag one onto another to reconnect it. Save your map as a PNG or PDF.</p>
+              <div class="pg-built">
+                <span class="tag">Canvas 2D</span><span class="tag">Spring physics</span><span class="tag">PNG &amp; PDF export</span>
+              </div>
+            </div>
+            <div class="pg-actions">
+              <button class="pg-btn" type="button" data-play>Play here</button>
+              <a class="pg-btn ghost" href="playground/bloom/index.html" target="_blank" rel="noopener">Open in new tab</a>
+            </div>
+          </div>
+        </article>
+
+        <div class="pg-card soon" aria-hidden="true">
+          <p>More <span class="script">experiments</span><br>on the way</p>
+        </div>
+
+      </div>
+
+      <div class="wrap"><div class="pg-progress" aria-hidden="true"><i id="pgBar"></i></div></div>
+    </div>
+  </section>
+
+  <dialog class="pg-player" id="pgPlayer" aria-labelledby="pgPlayerTitle">
+    <div class="pg-player-bar">
+      <h3 id="pgPlayerTitle"></h3>
+      <a class="pg-btn ghost" id="pgPlayerOpen" href="#" target="_blank" rel="noopener">Open in new tab</a>
+      <button class="pg-close" id="pgPlayerClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <iframe id="pgPlayerFrame" title="Playground project" allow="autoplay"></iframe>
+  </dialog>
+
+  <!-- ============ ABOUT (moved in from about.html) ============ -->
+  <div class="about" id="about">
+    <section class="wrap about-intro" aria-labelledby="aboutTitle">
+      <h2 class="cat-title" id="aboutTitle">About me</h2>
+      <div class="intro">
+    <img class="portrait" src="images/about_profile.jpg" width="1000" height="1333" alt="Annette Y. Lee">
+
+    <div>
+      <p>
+        I'm an interactive designer working across product and graphics. I'm finishing my senior
+        year at CalArts in Los Angeles, after two years studying <b>AI design at Kookmin University
+        in Seoul</b>.
+      </p>
+      <p>
+        I call myself a curious designer because that's where all my work starts. <b>Before I design
+        anything, I study the people it's for</b>: how they behave, what they need, and why.
+      </p>
+      <p>
+        Three things hold my attention more than anything else: <b>new technology, people, and the
+        world people live in</b>. I'm a bit of a media hoarder about all three. Ask me below.
+      </p>
+    </div>
+      </div>
+    </section>
+
+  <section class="wrap ask" id="ask">
+    <div class="ask-head">
+      <h2>Ask me something</h2>
+      <p>Pick a question. I'll answer it honestly.</p>
+    </div>
+
+    <div class="qgroups">
+      <div class="qblock">
+        <h3 class="qgroup-title">The work</h3>
+        <div class="qrow" role="tablist" aria-label="Questions about Annette's work">
+          <button class="q" role="tab" id="q-1" aria-controls="a-1" aria-selected="false" tabindex="-1">How did you end up at CalArts?</button>
+          <button class="q" role="tab" id="q-2" aria-controls="a-2" aria-selected="false" tabindex="-1">What's a Google Youth Advisor?</button>
+          <button class="q" role="tab" id="q-7" aria-controls="a-7" aria-selected="false" tabindex="-1">What's your relationship with AI?</button>
+          <button class="q" role="tab" id="q-6" aria-controls="a-6" aria-selected="false" tabindex="-1">Where do you see yourself?</button>
+        </div>
+      </div>
+
+      <div class="qblock">
+        <h3 class="qgroup-title">The person</h3>
+        <div class="qrow" role="tablist" aria-label="Questions about Annette">
+          <button class="q" role="tab" id="q-4" aria-controls="a-4" aria-selected="false" tabindex="-1">What are you curious about?</button>
+          <button class="q" role="tab" id="q-5" aria-controls="a-5" aria-selected="false" tabindex="-1">Where are you from?</button>
+          <button class="q" role="tab" id="q-3" aria-controls="a-3" aria-selected="true">What's on your desk?</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1 — Kookmin to CalArts -->
+    <div class="answer" role="tabpanel" id="a-1" aria-labelledby="q-1" tabindex="0" hidden>
+      <h3>I started in AI Design, then shifted to Graphic Design halfway through.</h3>
+      <p>
+        My first two years were spent at <b>Kookmin University in Seoul studying AI Design</b>. My
+        coursework there was highly analytical and technical — diving deep into UX theoretical
+        study, design data research, coding, system development, and integrating AI into design
+        workflows. It taught me how to structure complex systems, but I realized I wanted more
+        direct control over how those systems actually looked and felt.
+      </p>
+      <p>
+        That led me to transfer to <b>CalArts for Graphic Design</b>. The curriculum here is focused
+        heavily on hands-on projects, image-making, typography, and mastering visual hierarchy.
+      </p>
+      <p>
+        I made the move because I wanted both. Kookmin taught me the mechanics of user experience
+        and system development, while CalArts gave me the craft to execute those ideas visually.
+        <b>I don't treat them as two separate skills — merging data-driven UX with rigorous visual
+        craft is what defines my approach today.</b>
+      </p>
+      <div class="duo">
+        <figure>
+          <img class="ph-img" src="images/about_kmu.jpg" width="1400" height="1050" loading="lazy" alt="Annette taking a selfie with two classmates, all in Kookmin University AI Design varsity jackets">
+          <figcaption>Kookmin, 2023–24. Systems, models, behaviour.</figcaption>
+        </figure>
+        <figure>
+          <img class="ph-img" src="images/about_calarts.jpg" width="1400" height="1050" loading="lazy" alt="Annette presenting her NiDO project in front of a wall of pinned-up work during a critique at CalArts">
+          <figcaption>CalArts, 2025–now. Form, craft, type.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 2 — Google Youth Advisor -->
+    <div class="answer" role="tabpanel" id="a-2" aria-labelledby="q-2" tabindex="0" hidden>
+      <h3>Since 2024, I've been a Gen Z voice in Google's product research.</h3>
+      <p>
+        I've been a <b>Global Youth Advisor for Google</b> since January 2024, through Canvas&nbsp;8.
+        It's a mostly virtual role representing Gen Z perspectives: I give <b>qualitative feedback
+        on unreleased, AI-powered Google products</b>, which helps the teams catch usability
+        issues before launch.
+      </p>
+      <p>Some of what I've taken part in:</p>
+      <ul class="points">
+        <li><b>Agora Hills AI Shopping UX workshop</b>, in person at Google's SF office <span class="when">2025</span></li>
+        <li><b>Google I/O Learning Squad</b> <span class="when">2026</span></li>
+        <li><b>Payments &amp; AI Panel</b> <span class="when">2026</span></li>
+        <li><b>Aura Features Panel</b> <span class="when">2025–26</span></li>
+      </ul>
+      <p>
+        Being on the participant side of research keeps reminding me to test early and listen
+        closely in my own projects.
+      </p>
+      <div class="duo narrow">
+        <figure>
+          <img class="ph-img" src="images/about_google1.jpg" width="1200" height="1600" loading="lazy" alt="Annette's desk during a Youth Advisor watch party: a launch livestream on the monitor, with the group chat and a feedback form open on her laptop">
+          <figcaption>A watch party: following other tech companies' launch livestreams and sharing opinions with Googlers.</figcaption>
+        </figure>
+        <figure>
+          <img class="ph-img" src="images/about_google2.jpg" width="1200" height="1600" loading="lazy" alt="A Google guest pass with Annette Lee's name on it, on a café table beside an iced matcha">
+          <figcaption>My guest pass from a Google workshop, 2025.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 7 — relationship with AI -->
+    <div class="answer" role="tabpanel" id="a-7" aria-labelledby="q-7" tabindex="0" hidden>
+      <h3>It's my fastest collaborator, and I keep it on a short leash.</h3>
+      <p>
+        I design with AI in the loop, not at the wheel. It makes it cheap to <b>build something
+        rough, run it, and refine from what actually breaks</b>, so I can try far more ideas before
+        committing to one. Each tool has its own job:
+      </p>
+      <ul class="tools">
+        <li>
+          <img src="images/ai_chatgpt.png" width="240" height="240" loading="lazy" alt="">
+          <div><b>ChatGPT</b><span>Brainstorming early ideas, and quick help when my code breaks.</span></div>
+        </li>
+        <li>
+          <img src="images/ai_midjourney.png" width="240" height="240" loading="lazy" alt="">
+          <div><b>Midjourney</b><span>Moodboards and concept imagery while I'm finding a visual direction.</span></div>
+        </li>
+        <li>
+          <img src="images/ai_higgsfield.png" width="240" height="240" loading="lazy" alt="">
+          <div><b>Higgsfield</b><span>Generating images when an idea needs a visual to react to.</span></div>
+        </li>
+        <li>
+          <img src="images/ai_claude.png" width="240" height="240" loading="lazy" alt="">
+          <div><b>Claude</b><span>My coding partner for turning ideas into working prototypes.</span></div>
+        </li>
+        <li>
+          <img src="images/ai_gemini.png" width="240" height="240" loading="lazy" alt="">
+          <div><b>Gemini</b><span>Built into my Google Workspace, and my second opinion on the others.</span></div>
+        </li>
+      </ul>
+      <p>
+        <b>The principle I keep landing on: AI proposes, people decide.</b> It clears the busywork so
+        I can spend my attention on the decisions that actually need a designer.
+      </p>
+    </div>
+
+    <!-- 3 — what's on your desk -->
+    <div class="answer" role="tabpanel" id="a-3" aria-labelledby="q-3" tabindex="0">
+      <h3>Go ahead, poke around.</h3>
+      <p>
+        Everything here lives on my desk. Drag things around, or pick one up to see why it's there.
+      </p>
+
+      <!-- The objects are built by the "What's on my desk" script at the bottom of this page.
+           To add one, add an entry to ITEMS there. -->
+      <div class="desk" id="desk">
+        <span class="desk-hint" id="deskHint">Drag to move · click to pick up</span>
+        <button class="desk-tidy" id="deskTidy" type="button">Tidy up</button>
+        <div class="desk-fx" id="deskFx" aria-hidden="true"></div>
+        <div class="desk-card" id="deskCard" aria-live="polite">
+          <button class="desk-close" id="deskClose" type="button" aria-label="Put it back">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+          <div id="deskCardBody"></div>
+        </div>
+      </div>
+      <noscript>
+        <style>.desk{display:none;}</style>
+        <ul class="points">
+          <li><b>Vintage comics &amp; rock magazines.</b> I've always loved comics and rock. I keep these for what's inside: pages full of fun, interesting typography and illustration.</li>
+          <li><b>Alien things.</b> I collect anything alien. I think they're lovely imaginary creatures that humans made up, and the whole idea reminds me a lot of my childhood.</li>
+          <li><b>My digicam.</b> A Canon PowerShot SD800 IS, and a vintage find. I carry it everywhere, because I love the look of its flash more than any phone photo.</li>
+          <li><b>Bubbles.</b> I don't smoke, but my studio mates do. So I bought bubbles to blow off stress and chat with them while they take their smoke breaks.</li>
+          <li><b>My screen-printed posters.</b> I designed and screen printed these myself.</li>
+          <li><b>Celsius.</b> I can't survive without these. They're my main caffeine source on all-nighters. My favorite flavor is Playa Vibe, which tastes like piña colada.</li>
+          <li><b>Marshall headphones.</b> They've traveled the world with me since high school. I put them on to lock in, to practice guitar in my room, or to get sentimental.</li>
+          <li><b>Studio blanket.</b> Because it is so cold in the studio.</li>
+          <li><b>My 2nd Fav F*Words.</b> A deck of cards I designed last year to help me relieve stress through every design process. It looks like a pack of cigarettes; each card has a creative expletive to shout out, and a piece of advice on the back.</li>
+        </ul>
+      </noscript>
+    </div>
+
+    <!-- 4 — what are you curious about -->
+    <div class="answer" role="tabpanel" id="a-4" aria-labelledby="q-4" tabindex="0" hidden>
+      <h3>Three things, and a lot of media to feed them.</h3>
+      <p>I'm largely curious about three things:</p>
+      <ol class="trio">
+        <li><span>01</span><div><b>AI &amp; new technology</b><i>What's launching next, and what it changes about how we work.</i></div></li>
+        <li><span>02</span><div><b>People</b><i>Why we act the way we do, and how our differences shape how we treat each other.</i></div></li>
+        <li><span>03</span><div><b>The world people live in</b><i>Cultures, communities, and current events: the societies people build together.</i></div></li>
+      </ol>
+      <p>
+        I feed all three by consuming vast amounts of media. <b>I consider myself a media
+        hoarder</b>, and a fan of a lot of things:
+      </p>
+      <ul class="chips">
+        <li>Film</li><li>Baseball</li><li>Rock</li><li>Subculture</li><li>K-pop</li><li class="more">the list goes on</li>
+      </ul>
+      <p>
+        My favorite directors include <b>Park Chan-wook, Wong Kar-wai, and Luca Guadagnino</b>. For
+        the past two years, though, I've mostly been watching documentaries on Netflix. One of my
+        favorites is <b><em>Jerry Springer: Fights, Camera, Action</em></b>, about The Jerry Springer Show.
+      </p>
+      <p>
+        What pulls me in every time is human drama and psychology. <b>I'm always fascinated by how
+        people interact with each other based on their differences</b>, and how they create a new
+        world or society between them.
+      </p>
+      <p>
+        It's the same habit I bring to design: <b>I study people first</b>, then work out what to
+        make for them.
+      </p>
+    </div>
+
+    <!-- 5 — where are you from -->
+    <div class="answer" role="tabpanel" id="a-5" aria-labelledby="q-5" tabindex="0" hidden>
+      <h3>Four places, in order.</h3>
+      <p>
+        Born in New Jersey, raised in Seoul, then Frankfurt, now Los Angeles. Moving that often
+        makes you a professional noticer — you spend your first months in a new country reading
+        signage, menus, and the way people queue, just to work out the rules. I think that's where
+        my curiosity about people and cultures started.
+      </p>
+      <div class="strip">
+        <figure>
+          <img src="images/about_nj.jpg" alt="Annette as a small child on a garden swing in New Jersey">
+          <figcaption><b>New Jersey</b>Where it started.</figcaption>
+        </figure>
+        <figure>
+          <img src="images/about_sl.jpg" alt="Annette singing on stage at a live house in Seoul">
+          <figcaption><b>Seoul</b>Home base, and where I got loud.</figcaption>
+        </figure>
+        <figure>
+          <img src="images/about_ff.jpg" alt="Annette with friends in Frankfurt">
+          <figcaption><b>Frankfurt</b>Where I learned to read a room in a second language.</figcaption>
+        </figure>
+        <figure>
+          <img src="images/about_la.jpg" alt="Annette in front of the Hollywood sign in Los Angeles">
+          <figcaption><b>Los Angeles</b>CalArts, and everything since.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 6 — where do you see yourself -->
+    <div class="answer" role="tabpanel" id="a-6" aria-labelledby="q-6" tabindex="0" hidden>
+      <h3>On a product team, still building the thing I designed.</h3>
+      <p>
+        I'm graduating from CalArts and heading for product design — ideally somewhere the work
+        doesn't stop at handoff, where prototyping in code counts as designing rather than
+        overstepping. I care most about the small interactions people repeat every day, and I'd
+        rather ship something rough and fix it than present something perfect and theoretical.
+      </p>
+      <p>
+        <!-- SWAP: name the specific direction you want — a domain, a kind of team, a role title -->
+        Further out, I want to keep working where systems and craft meet, in products where how
+        it feels matters as much as whether it works. Five years
+        from now I'd like to be the designer a team trusts with the whole problem — the research,
+        the form, and the build.
+      </p>
+      <p>
+        If that sounds like your team, <a class="accent" href="mailto:annetteyounjilee@gmail.com">say hello</a>.
+      </p>
+    </div>
+
+  </section>
+  </div>
+
+  <footer class="wrap footer">
+    <div class="rule"></div>
+    <h2>Are you <span class="script">curious</span> ? Let's talk!</h2>
+    <div class="contacts">
+      <a class="tag" href="mailto:annetteyounjilee@gmail.com">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.6 7 8.4 6 8.4-6"/></svg>
+        annetteyounjilee@gmail.com
+      </a>
+      <a class="tag" href="https://www.linkedin.com/in/annetteyounjilee/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5v6M8 7.6v.1M12 16.5v-3.4a2.1 2.1 0 0 1 4.2 0v3.4"/></svg>
+        Annette Y Lee
+      </a>
+    </div>
+  </footer>
+</main>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
+
+<script>
+  (function () {
+    var card = document.getElementById('namecard');
+    var toggle = document.getElementById('ncToggle');
+    var collapse = document.getElementById('ncCollapse');
+
+    function setOpen(open) {
+      card.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!card.classList.contains('open'));
+    });
+    collapse.addEventListener('click', function () { setOpen(false); });
+
+    document.addEventListener('click', function (e) {
+      if (!card.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setOpen(false);
+    });
+
+    var share = document.getElementById('ncShare');
+    share.addEventListener('click', function () {
+      /* the portfolio's own address, not whichever page we're on */
+      var url = new URL('.', location.href).href;
+      function done() {
+        share.classList.add('copied');
+        setTimeout(function () { share.classList.remove('copied'); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function () {});
+      }
+    });
+  })();
+
+  /* mobile dropdown for the Product / Graphic / Extra tabs */
+  (function () {
+    var menu = document.getElementById('navMenu');
+    var btn = document.getElementById('navToggle');
+    var mobile = window.matchMedia('(max-width: 760px)');
+
+    function setOpen(open) {
+      menu.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
+
+    btn.addEventListener('click', function () {
+      setOpen(!menu.classList.contains('open'));
+    });
+    /* close after picking a section, on outside taps (incl. the name card), and on Esc */
+    menu.querySelectorAll('ul a').forEach(function (a) {
+      a.addEventListener('click', function () { setOpen(false); });
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('open')) { setOpen(false); btn.focus(); }
+    });
+    /* back on desktop the tabs sit inline again — reset the state */
+    function onChange() { if (!mobile.matches) setOpen(false); }
+    if (mobile.addEventListener) mobile.addEventListener('change', onChange);
+    else if (mobile.addListener) mobile.addListener(onChange);
+  })();
+
+  /* fixed nav background + back-to-top visibility */
+  (function () {
+    var navbar = document.getElementById('navbar');
+    var toTop = document.getElementById('toTop');
+    var ticking = false;
+
+    function update() {
+      var y = window.scrollY || window.pageYOffset;
+      navbar.classList.toggle('scrolled', y > 40);
+      toTop.classList.toggle('show', y > 600);
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+
+    toTop.addEventListener('click', function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  })();
+
+  /* gentle scroll reveal for each project panel */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('js-reveal');
+
+    var items = document.querySelectorAll('.project, .cat-research, .footer');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -12% 0px' });
+
+    items.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* Ask me something — question pills swap the answer below */
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.qgroups .q'));
+    if (!tabs.length) return;
+
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        var on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (!panel) return;
+        panel.hidden = !on;
+        panel.classList.remove('enter');
+        if (on) { void panel.offsetWidth; panel.classList.add('enter'); }
+      });
+      if (focus) tab.focus();
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') next = tabs[0];
+        if (e.key === 'End')  next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); select(next, true); }
+      });
+    });
+  })();
+
+  /* What's on my desk — objects you can drag around and pick up */
+  (function () {
+    var stage = document.getElementById('desk');
+    if (!stage) return;
+
+    /* ---- THE OBJECTS -------------------------------------------------------
+       To add one: save a trimmed, transparent image in images/, then add an
+       entry below and a line for each image in IMG.
+         img      image shown on the desk            open  image shown when picked up (optional)
+         w        width on a 1000px-wide desk        at    [x, y, tilt] on desktop, x/y from 0 to 1
+         m        [x, y, tilt] on phones             openRot  tilt when picked up (optional)
+         fx       'bubbles', 'fizz', 'flash', 'flip' or 'cozy' (optional)   rim   true for dark objects
+       ----------------------------------------------------------------------- */
+    var ITEMS = [
+      { id: 'comics', title: 'Vintage comics & rock magazines',
+        text: "I've always loved comics and rock. I keep these for what's inside: pages full of fun, interesting typography and illustration.",
+        img: 'desk_comics', open: 'desk_comics_open', w: 270, at: [.165, .345, -7], m: [.34, .135, -6] },
+      { id: 'alien', title: 'Alien things',
+        text: "I collect anything alien. I think they're lovely imaginary creatures that humans made up, and the whole idea reminds me a lot of my childhood.",
+        img: 'desk_alien', open: 'desk_alien_peek', w: 104, at: [.385, .272, 7], m: [.8, .14, 8] },
+      { id: 'digicam', title: 'My digicam',
+        text: "A Canon PowerShot SD800 IS, and a vintage find. I carry it everywhere, because I love the look of its flash more than any phone photo.",
+        img: 'desk_digicam', open: 'desk_digicam_front', w: 168, at: [.565, .42, -7], m: [.27, .375, -6], fx: 'flash' },
+      { id: 'bubbles', title: 'Bubbles',
+        text: "I don't smoke, but my studio mates do. So I bought bubbles to blow off stress and chat with them while they take their smoke breaks.",
+        img: 'desk_bubbles', w: 66, at: [.716, .29, -16], m: [.12, .61, -14], openRot: -20, fx: 'bubbles' },
+      { id: 'posters', title: 'My screen-printed posters',
+        text: "I designed and screen printed these myself.",
+        img: 'desk_posters', open: 'desk_posters_flip', w: 158, at: [.885, .31, 4], m: [.75, .38, 4], openRot: -3, fx: 'flip' },
+      { id: 'celsius', title: 'Celsius',
+        text: "I can't survive without these. They're my main caffeine source on all-nighters. My favorite flavor is Playa Vibe, which tastes like piña colada.",
+        img: 'desk_celsius', w: 118, at: [.2, .752, 0], m: [.35, .61, 0], openRot: 16.5, fx: 'fizz',
+        extra: '<div class="desk-meter" aria-hidden="true"><span>All-nighter fuel</span><i><b></b></i></div>' },
+      { id: 'headphones', title: 'Marshall headphones',
+        text: "They've traveled the world with me since high school. I put them on to lock in, to practice guitar in my room, or to get sentimental.",
+        img: 'desk_headphones', open: 'desk_headphones_open', w: 215, at: [.415, .737, 9], m: [.3, .845, 9], rim: true },
+      { id: 'blanket', title: 'Studio blanket',
+        text: "Because it is so cold in the studio.",
+        img: 'desk_blanket', w: 228, at: [.655, .775, -4], m: [.715, .62, -4], fx: 'cozy' },
+      { id: 'cards', title: 'My 2nd Fav F*Words',
+        text: "A deck of cards I designed last year to help me relieve stress through every design process. It looks like a pack of cigarettes; each card has a creative expletive to shout out, and a piece of advice on the back.",
+        img: 'desk_cards', open: 'desk_cards_open', w: 132, at: [.88, .745, -6], m: [.78, .845, -7] }
+    ];
+
+    /* image name: [width, height, mask rows, mask]. The mask is a 28-column map of
+       the non-transparent pixels, so clicks pass through the empty parts of an image.
+       A new image only needs [width, height]; without a mask its whole box is clickable. */
+    var IMG = {
+      desk_cards_open: [1300, 1235, 27, '0600000070000007fe00003ffcc00fffee03fffee0fffffc0fffffe07ffffe07ffffe03ffffe03fffff03fffff01fffff81fffffc0bffffc07ffffc0fffbfe0fffffe1fffffe1fffffe3fffffe1fffffe07f03fc03f00f800e00200000000'],
+      desk_cards: [540, 800, 41, '3fffffe7fffffe7fffffe7fffffe7ffffff7ffffff7ffffff7ffffffffffffffffffffffffffffffffffffffffffffffff7ffffff7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7ffffff7ffffff7ffffff7ffffff7ffffff7ffffff7ffffff7ffffff7ffffff7ffffff3fffffe'],
+      desk_celsius: [553, 1000, 51, '0000000003f80003ffc003fffc007fffe007fffe007fffe00ffffe007ffff007ffff007ffff007ffff007ffff803ffff803ffff803ffff803ffff801ffffc01ffffc01ffffc01ffffc01ffffe00ffffe00ffffe00ffffe00ffffe007ffff007ffff007ffff007ffff007ffff803ffff803ffff803ffff803ffff801ffffc01ffffc01ffffc01ffffc01ffffe00ffffe00ffffe00ffffe00fffff007ffff007fffe007fffc007fff8003fff0001ff800007800'],
+      desk_bubbles: [318, 1000, 88, '000000003ffc000fffe000fffe000fffe000fffe000fffe000fffe000fffe000ffff000ffff0007ffe0007ffe0007ffe0007ffe0007ffe0007ffe0007ffe0007ffe0007fff0007fff000ffff800ffff801ffffe03ffffe03fffff07fffff07fffff07fffff07fffff87fffff87fffff87fffff87fffff87fffff87fffff87fffff87fffff87fffff87fffff87fffff87fffff87fffff83fffff83fffff01fffff01fffff01fffff01fffff00fffff00ffffe00ffffe00ffffe00ffffe007fffe007fffe007fffe007fffe007fffe007fffe00fffff007ffff007fffe007ffff007ffff007ffff007ffff007ffff007ffff00fffff80fffff80fffff80fffffc1fffffc1fffffe1fffffe1fffffe1fffffe1fffffe1fffffe1fffffe1fffffe1fffffe1fffffe0fffffc07ffff001fff000000000'],
+      desk_alien_peek: [465, 1000, 60, '0000010000007c00001ce0000386000070600006060000e0c0000f380001ff00003fc00007e00000f000019ffc007fffe007fffe007fffe00fffff00fffff00fffff80fffff81fffff81fffff81fffff81fffff80fffff80fffff807ffff003fffe001fff8000ffe0000fff0003fffc007fffe00fffff01fffff81fffff83fffffc3fffffc3fffffe7fffffe7fffffe7fffffe7fffffe7fffffeffffffe7fffffe7ffffbc03fff8003fff8003fff0003fff0003fff0003ffe0003ffe000ffff000ffff800ffff800ff7f8007c3f800000200'],
+      desk_alien: [460, 1000, 61, '000000007c00000ee00000c300000c380000c18000061c000031400001e400000c6000007e000000f000000f8000007800001fc0000fff8003fffc00ffffe00ffffe01fffff01fffff01fffff01fffff01fffff01fffff01fffff00fffff007fffe007fffc001fff0000ffe0000fff0001fffc007fffe00fffff01fffff81fffff81fffffc3fffffc3fffffe7fffffe7fffffe7fffffe7ffffbe7fffffe7fffffe7ffffbe7bfff9803fff8003fff8003fff0001fff0001fff0001fff0001fff8007fffc007fffc007fbfc007f1fc003e0f800000000'],
+      desk_comics_open: [1300, 1009, 22, '38000003ff00003fffc003fffff03ffffff7fffffffffffffffffffeffffffeffffffeffffffe7fffffeffffffeffffffcffffffcffffffcffffffc7fffffc7fffffc7fffff83ffc0383c00000'],
+      desk_comics: [1100, 984, 25, '0001c0000fff807ffffe0ffffffffffffff7ffffff7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe3fffffc3fffffc3fffffc3fffffc3fffffc3fffffc3fffffc1fffff81fffff81fffff81fffff81ffc1f81c00000'],
+      desk_headphones: [900, 818, 25, '0f8000007fc00007ffe001ffff807ffffc07ffffe07fffff07fffff87fffffcffffffeffffffe1ffffff3ffffdffffffdf7ffffdf3ffffff1fffffe0fffffe0fffffe0fffffc07ffff801ffff0007ffe0001ffc00007e00'],
+      desk_headphones_open: [830, 1100, 37, '001f80000fff0003fff8007fffc00ffffe01fc03f01f001f03e000f83e000783c0003c780003c780001e700001e700000cf00000cf00000e600000e6000016700001e780001e780001e7fc01fe7fe03fe7ff07fe7ff8ffffffdffffffdfff7ffffff7ffffff7fffffe3fffffe3fffffe1fffffe0ff9ff807f0ff001c07e000001c0'],
+      desk_digicam: [1000, 955, 27, '7f000007ffffe07fffff07fffff07fffff07fffff07fffff07fffff07fffff0ffffffcffffff0ffffff0ffffff0ffffff0ffffff07ffffe80007ff0000007000001e0000ffc0003e22000fe03003db030019801000181b800301b00030130'],
+      desk_digicam_front: [1100, 1003, 26, '000006000003e00000ff00007ff0003fff803ffff807ffff83fffffc3fffffc3fffffe3fffffe3fffffe1ffffff1ffffff3fffffe1fffff80ffffc007fff0047ff80417fc1e60ff03e60f873e203c77bc01ffc1800f78000043000'],
+      desk_blanket: [1200, 750, 18, '1ffe0007fff800ffff800ffffe00fffff80fffffe0ffffff8ffffffc7fffffe3fffffe3ffffff1ffffff0fffffe07ffffc07ffffc03ffff801ffff000ffc00'],
+      desk_posters: [1018, 1200, 33, '06000c007fffe0fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe3fffffc3fffffc3fffffc3fffffc3fffffc3fffffc3fffffc3fffffc101fffc0000018'],
+      desk_posters_flip: [1018, 1200, 33, '00003f0001fff00fffff0ffffff0fffffffffffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe7fffffe3fffffe3fffffc3fffffc3fffffc3fffffc3fffffc3fffffc1fffffc1fffffe1fffffe1fffffe1fffffe1fffffe1fffffe1fffffe1ffffff0ffffff0fffff80fff8000fc0000']
+    };
+    var COLS = 28;
+
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var card = document.getElementById('deskCard');
+    var cardBody = document.getElementById('deskCardBody');
+    var fxLayer = document.getElementById('deskFx');
+    var W = 0, H = 0, unit = 1, narrow = null, open = null, zTop = 0;
+    var fxTimer = 0, buzzTimer = 0, bubbleLayer = null, lastPointer = 0;
+
+    if (window.matchMedia('(hover: none)').matches) {
+      document.getElementById('deskHint').textContent = 'Drag to move · tap to pick up';
+    }
+
+    function ratio(name) { var m = IMG[name]; return m ? m[1] / m[0] : 1; }
+    function img(name, cls) {
+      var el = document.createElement('img');
+      el.className = cls; el.src = 'images/' + name + '.webp';
+      el.alt = ''; el.draggable = false; el.decoding = 'async'; el.loading = 'lazy';
+      return el;
+    }
+
+    var items = ITEMS.map(function (d, i) {
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'desk-item' + (d.open ? ' has-states' : '') + (d.rim ? ' rim' : '');
+      el.setAttribute('data-id', d.id);
+      if (d.fx) el.setAttribute('data-fx', d.fx);
+      el.setAttribute('aria-label', d.title + '. Pick it up for details.');
+      el.setAttribute('aria-expanded', 'false');
+      el.setAttribute('aria-controls', 'deskCard');
+      var art = document.createElement('span');
+      art.className = 'desk-art';
+      art.appendChild(img(d.img, 's-idle'));
+      if (d.open) art.appendChild(img(d.open, 's-open'));
+      el.appendChild(art);
+      stage.insertBefore(el, fxLayer);
+      var it = { d: d, el: el, n: i, x: 0, y: 0, r: 0, z: ++zTop, cur: { cx: 0, cy: 0, w: 0, h: 0, r: 0 } };
+
+      /* keyboard: Enter / Space picks it up, arrows nudge it */
+      el.addEventListener('click', function (e) {
+        /* pointer taps are handled on the desk below; this is for the keyboard only */
+        var keyboard = e.detail === 0 &&
+          (typeof e.pointerType === 'string' ? e.pointerType === '' : Date.now() - lastPointer > 600);
+        if (keyboard) toggle(it);
+      });
+      el.addEventListener('keydown', function (e) {
+        var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!k || it === open) return;
+        e.preventDefault();
+        it.x = clamp(it.x + k[0] * .03); it.y = clamp(it.y + k[1] * .03);
+        place(it);
+      });
+      return it;
+    });
+
+    function clamp(v) { return Math.max(.05, Math.min(.95, v)); }
+
+    function home() {
+      items.forEach(function (it) {
+        var p = narrow ? it.d.m : it.d.at;
+        it.x = p[0]; it.y = p[1]; it.r = p[2];
+      });
+    }
+
+    function measure() {
+      W = stage.clientWidth;
+      if (!W) return false;
+      var n = W < 620;
+      if (n !== narrow) { narrow = n; stage.classList.toggle('is-narrow', n); home(); }
+      stage.classList.add('is-sized');
+      stage.style.height = Math.round(n ? Math.max(640, Math.min(W * 2.35, 740)) : Math.max(W * .6, 430)) + 'px';
+      H = stage.clientHeight;
+      unit = n ? Math.min(W / 440, H / 840) : W / 1000;
+      return true;
+    }
+
+    /* where a picked-up object sits: left of the card on desktop, above it on phones */
+    function spot(it) {
+      var a = ratio(it.d.open || it.d.img), mw, mh, cx, cy;
+      if (narrow) {
+        var free = H - card.offsetHeight - 10;
+        mw = W * .8; mh = free * .84; cx = W / 2; cy = free / 2 + 4;
+      } else {
+        mw = W * .42; mh = H * .76; cx = W * .29; cy = H * .5;
+      }
+      var t = Math.abs(it.d.openRot || 0) * Math.PI / 180;
+      var w = Math.min(mw / (Math.cos(t) + a * Math.sin(t)), mh / (a * Math.cos(t) + Math.sin(t)));
+      return { w: w, h: w * a, cx: cx, cy: cy };
+    }
+
+    function place(it) {
+      var c = it.cur, d = it.d;
+      if (it === open) {
+        var s = spot(it);
+        c.w = s.w; c.h = s.h; c.cx = s.cx; c.cy = s.cy; c.r = d.openRot || 0;
+      } else {
+        c.w = d.w * unit; c.h = c.w * ratio(d.img);
+        c.cx = it.x * W; c.cy = it.y * H; c.r = it.r;
+      }
+      var st = it.el.style;
+      st.setProperty('--w', c.w.toFixed(1) + 'px');
+      st.setProperty('--h', c.h.toFixed(1) + 'px');
+      st.setProperty('--x', c.cx.toFixed(1) + 'px');
+      st.setProperty('--y', c.cy.toFixed(1) + 'px');
+      st.setProperty('--r', c.r + 'deg');
+      st.setProperty('--z', it === open ? 500 : it.z);
+    }
+
+    function layout(instant) {
+      if (!measure()) return;
+      if (instant) {
+        stage.classList.add('no-anim');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { stage.classList.remove('no-anim'); }); });
+      }
+      items.forEach(place);
+    }
+
+    function raise(it) {
+      it.z = ++zTop;
+      if (zTop > 400) {           /* keep z-indexes below the picked-up object */
+        items.slice().sort(function (a, b) { return a.z - b.z; }).forEach(function (o, i) { o.z = i + 1; });
+        zTop = items.length;
+        items.forEach(place);
+      }
+    }
+
+    /* ---- pick up / put back ---- */
+    function fillCard(it) {
+      cardBody.textContent = '';
+      var k = document.createElement('div'); k.className = 'desk-kicker';
+      k.textContent = ('0' + (it.n + 1)).slice(-2) + ' / ' + ('0' + items.length).slice(-2);
+      var h = document.createElement('h4'); h.textContent = it.d.title;
+      var p = document.createElement('p'); p.textContent = it.d.text;
+      cardBody.appendChild(k); cardBody.appendChild(h); cardBody.appendChild(p);
+      if (it.d.extra) cardBody.insertAdjacentHTML('beforeend', it.d.extra);
+    }
+
+    function setOpen(it) {
+      if (it === open) return;
+      var prev = open;
+      stopFx();
+      open = it;
+      if (prev) raise(prev);
+      items.forEach(function (o) {
+        o.el.classList.toggle('is-open', o === it);
+        o.el.setAttribute('aria-expanded', String(o === it));
+      });
+      stage.classList.toggle('has-open', !!it);
+      if (it) fillCard(it);
+      layout();
+      if (it) startFx(it);
+    }
+    function toggle(it) { setOpen(it === open ? null : it); }
+
+    /* ---- hit testing: topmost object whose visible pixels are under the point ---- */
+    function hits(it, sx, sy) {
+      var c = it.cur, t = -c.r * Math.PI / 180, dx = sx - c.cx, dy = sy - c.cy;
+      var u = (dx * Math.cos(t) - dy * Math.sin(t)) / c.w + .5;
+      var v = (dx * Math.sin(t) + dy * Math.cos(t)) / c.h + .5;
+      if (u < 0 || u >= 1 || v < 0 || v >= 1) return false;
+      var m = IMG[it === open ? (it.d.open || it.d.img) : it.d.img];
+      if (!m || !m[3]) return true;
+      var row = Math.floor(v * m[2]), col = Math.floor(u * COLS);
+      return !!((parseInt(m[3].substr(row * 7, 7), 16) >> (COLS - 1 - col)) & 1);
+    }
+    var NEAR = [[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]];
+    function itemAt(e, loose) {
+      var b = stage.getBoundingClientRect();
+      var sx = e.clientX - b.left - stage.clientLeft, sy = e.clientY - b.top - stage.clientTop;
+      var order = items.slice().sort(function (a, c) {
+        return (c === open ? 500 : c.z) - (a === open ? 500 : a.z);
+      });
+      for (var n = 0; n < (loose ? NEAR.length : 1); n++) {
+        for (var i = 0; i < order.length; i++) {
+          if (hits(order[i], sx + NEAR[n][0], sy + NEAR[n][1])) return order[i];
+        }
+      }
+      return null;
+    }
+
+    /* ---- dragging ---- */
+    var drag = null, hover = null;
+
+    function setHover(it) {
+      if (hover === it) return;
+      if (hover) hover.el.classList.remove('is-hover');
+      hover = it;
+      if (it) it.el.classList.add('is-hover');
+      stage.style.cursor = it ? (it === open ? 'pointer' : 'grab') : '';
+    }
+
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.button || e.target.closest('.desk-card, .desk-tidy')) return;
+      var it = itemAt(e, e.pointerType !== 'mouse');
+      if (!it) { if (open) setOpen(null); return; }
+      e.preventDefault();
+      if (it !== open) { raise(it); place(it); }
+      drag = { it: it, id: e.pointerId, x0: e.clientX, y0: e.clientY, ix: it.x, iy: it.y, moved: false };
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { if (e.pointerType === 'mouse') setHover(e.target.closest('.desk-card, .desk-tidy') ? null : itemAt(e)); return; }
+      if (e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0, it = drag.it;
+      if (!drag.moved) {
+        if (dx * dx + dy * dy < 36) return;
+        drag.moved = true;
+        if (it !== open) { it.el.classList.add('is-dragging'); stage.style.cursor = 'grabbing'; }
+      }
+      if (it === open) return;           /* a picked-up object stays put */
+      it.x = clamp(drag.ix + dx / W); it.y = clamp(drag.iy + dy / H);
+      place(it);
+    });
+
+    function drop(e, cancelled) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag; drag = null; lastPointer = Date.now();
+      d.it.el.classList.remove('is-dragging');
+      stage.style.cursor = hover ? (hover === open ? 'pointer' : 'grab') : '';
+      try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (!d.moved && !cancelled) toggle(d.it);
+    }
+    stage.addEventListener('pointerup', function (e) { drop(e, false); });
+    stage.addEventListener('pointercancel', function (e) { drop(e, true); });
+    stage.addEventListener('pointerleave', function () { if (!drag) setHover(null); });
+    stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    document.getElementById('deskClose').addEventListener('click', function () { setOpen(null); });
+    document.getElementById('deskTidy').addEventListener('click', function () {
+      setOpen(null); home(); layout();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && open) { var it = open; setOpen(null); if (stage.contains(document.activeElement)) it.el.focus(); }
+    });
+
+    /* ---- effects ---- */
+    function stopFx() {
+      clearTimeout(fxTimer); clearTimeout(buzzTimer);
+      stage.classList.remove('is-buzzing', 'is-cold');
+      fxLayer.textContent = '';
+    }
+    function startFx(it) {
+      /* blanket: a colour change, not motion, so it also runs with reduced motion */
+      if (it.d.fx === 'cozy') stage.classList.add('is-cold');
+      /* ('flip', the posters, is pure CSS) */
+      if (calm || !it.d.fx) return;
+      if (it.d.fx === 'bubbles') {
+        fxTimer = setTimeout(function () {
+          for (var i = 0; i < 5; i++) bubble(it);
+          blow(it);
+        }, 650);
+      }
+      if (it.d.fx === 'flash') {
+        fxTimer = setTimeout(function () { flash(it); }, 620);
+      }
+      if (it.d.fx === 'fizz') {
+        fxTimer = setTimeout(function () {
+          fizz(it);
+          stage.classList.add('is-buzzing');
+          buzzTimer = setTimeout(function () { stage.classList.remove('is-buzzing'); }, 1500);
+        }, 540);
+      }
+    }
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    /* Digicam: it turns round and takes your picture. One soft flash, never a strobe. */
+    function flash(it) {
+      var c = it.cur, el = document.createElement('span');
+      el.className = 'cam-flash';
+      el.style.cssText = '--ox:' + (c.cx + c.w * .21).toFixed(1) + 'px;--oy:' + (c.cy - c.h * .40).toFixed(1) + 'px';
+      el.addEventListener('animationend', function () { el.remove(); });
+      fxLayer.appendChild(el);
+    }
+
+    /* Celsius: droplets spray from the top of the can */
+    var FIZZ = ['#ffffff', '#FAFFB7', '#8fdcc9', '#c9f2e8'];
+    function fizz(it) {
+      var c = it.cur, ox = c.cx, oy = c.cy - c.h * .47;
+      for (var i = 0; i < 20; i++) {
+        var a = (-90 + rand(-70, 70)) * Math.PI / 180, far = rand(45, 150) * Math.max(.6, unit);
+        var el = document.createElement('span');
+        el.className = 'fizz';
+        el.style.cssText = '--ox:' + ox.toFixed(1) + 'px;--oy:' + oy.toFixed(1) + 'px;--s:' + rand(3, 9).toFixed(1) +
+          'px;--c:' + FIZZ[i % FIZZ.length] + ';--d:' + rand(.7, 1.4).toFixed(2) + 's;--fx:' + (Math.cos(a) * far).toFixed(1) +
+          'px;--fy:' + (Math.sin(a) * far + 26).toFixed(1) + 'px;animation-delay:' + rand(0, .28).toFixed(2) + 's';
+        el.addEventListener('animationend', function () { this.remove(); });
+        fxLayer.appendChild(el);
+      }
+    }
+
+    /* Bubbles: blown from the mouth of the bottle, drifting up over the page.
+       Hover or tap one to pop it. */
+    function bubble(it) {
+      if (!bubbleLayer) {
+        bubbleLayer = document.createElement('div');
+        bubbleLayer.className = 'bubble-layer';
+        bubbleLayer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(bubbleLayer);
+      }
+      if (bubbleLayer.childElementCount > 28) return;
+      var b = stage.getBoundingClientRect(), c = it.cur, t = c.r * Math.PI / 180, L = c.h * .47;
+      var ox = b.left + stage.clientLeft + c.cx + L * Math.sin(t);
+      var oy = b.top + stage.clientTop + c.cy - L * Math.cos(t);
+      var el = document.createElement('span');
+      el.className = 'bubble';
+      el.style.cssText = '--ox:' + ox.toFixed(1) + 'px;--oy:' + oy.toFixed(1) + 'px;--s:' + (12 + Math.pow(Math.random(), 1.7) * 44).toFixed(1) +
+        'px;--dx:' + rand(-300, 190).toFixed(0) + 'px;--dy:' + (-rand(160, Math.max(320, oy * .95))).toFixed(0) +
+        'px;--d:' + rand(4.5, 9).toFixed(2) + 's;--wx:' + rand(4, 14).toFixed(1) + 'px;--wd:' + rand(1.1, 2.6).toFixed(2) + 's';
+      el.appendChild(document.createElement('i'));
+      function pop() { el.classList.add('pop'); }
+      el.addEventListener('pointerdown', pop);
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pop(); });
+      el.addEventListener('animationend', function (e) {
+        if (e.animationName === 'bubble-rise' || e.animationName === 'bubble-pop') el.remove();
+      });
+      bubbleLayer.appendChild(el);
+    }
+    function blow(it) {
+      if (open !== it) return;
+      if (!document.hidden) bubble(it);
+      fxTimer = setTimeout(function () { blow(it); }, rand(170, 430));
+    }
+
+    /* ---- keep the layout in step with the panel's size (and put things back when it is hidden) ---- */
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () {
+        if (!stage.clientWidth) { if (open) setOpen(null); return; }
+        layout(true);
+      }).observe(stage);
+    } else {
+      window.addEventListener('resize', function () { layout(true); });
+      document.querySelectorAll('.qgroups .q').forEach(function (q) {
+        q.addEventListener('click', function () { setTimeout(function () { if (!stage.clientWidth && open) setOpen(null); layout(true); }, 0); });
+      });
+    }
+    layout(true);
+  })();
+
+  /* ---------- graphic design gallery ---------- */
+  (function () {
+    var tiles = Array.prototype.slice.call(document.querySelectorAll('.gd-tile'));
+    if (!tiles.length) return;
+    var view = document.getElementById('gdView');
+    var stage = document.getElementById('gdStage');
+    var tTitle = document.getElementById('gdViewTitle');
+    var tKind = document.getElementById('gdViewKind');
+    var facts = document.getElementById('gdFacts');
+    var about = document.getElementById('gdAbout');
+    var lastFocus = null;
+
+    /* thumbnails: loop the videos only while they are on screen */
+    var vids = tiles.map(function (t) { return t.querySelector('video'); }).filter(Boolean);
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window && !still) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.play().catch(function () {}); } else { e.target.pause(); }
+        });
+      }, { threshold: .25 });
+      vids.forEach(function (v) { io.observe(v); });
+    }
+
+    var recIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.play().catch(function () {}); } else { e.target.pause(); }
+      });
+    }, { threshold: .3 }) : null;
+
+    /* what a tile shows: its project template's pieces, or the tile's own image or video */
+    function piecesFor(t) {
+      var tpl = t.dataset.project && document.getElementById(t.dataset.project);
+      if (tpl) return Array.prototype.slice.call(tpl.content.children).filter(function (el) { return !el.matches('[data-about], [data-details]'); });
+      var own = t.querySelector('img, video');
+      var el = document.createElement(t.dataset.type === 'video' ? 'video' : 'img');
+      el.setAttribute('src', t.dataset.src);
+      if (t.dataset.poster) el.setAttribute('poster', t.dataset.poster);
+      if (own && own.alt) el.setAttribute('alt', own.alt);
+      return [el];
+    }
+
+    function build(piece, first) {
+      var item = document.createElement('div');
+      item.className = 'gd-item';
+      if (piece.hasAttribute('data-grid')) {
+        /* a grid of pictures, two across */
+        item.classList.add('is-grid');
+        Array.prototype.forEach.call(piece.children, function (c) { item.appendChild(build(c, false)); });
+      } else if (piece.tagName === 'H3') {
+        item.classList.add('gd-label');
+        var h = document.createElement('h3');
+        h.textContent = piece.textContent;
+        item.appendChild(h);
+      } else if (piece.hasAttribute('data-site')) {
+        item.classList.add('is-site');
+        var w = +piece.dataset.w || 1440, h = +piece.dataset.h || 900;
+        var box = document.createElement('div');
+        box.className = 'gd-site';
+        box.style.setProperty('--sw', w); box.style.setProperty('--sh', h);
+        var f = document.createElement('iframe');
+        f.src = piece.dataset.src; f.title = piece.dataset.label || 'Website';
+        box.appendChild(f); item.appendChild(box);
+        var fit = function () { box.style.setProperty('--k', box.clientWidth / w); };
+        if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box);
+        requestAnimationFrame(fit);
+        var bar = document.createElement('div');
+        bar.className = 'gd-site-bar';
+        bar.innerHTML = '<span>Live website. Click around inside it.</span>' +
+          '<a target="_blank" rel="noopener">Open full screen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>';
+        bar.querySelector('a').href = piece.dataset.src;
+        item.appendChild(bar);
+      } else if (piece.tagName === 'VIDEO') {
+        var v = document.createElement('video');
+        v.src = piece.getAttribute('src');
+        if (piece.getAttribute('poster')) v.poster = piece.getAttribute('poster');
+        v.loop = true; v.playsInline = true; v.preload = 'metadata';
+        if (piece.hasAttribute('data-loop') && !still) {
+          /* a screen recording: plays silently like a moving picture while it is on screen */
+          v.muted = true; v.setAttribute('muted', '');
+          if (recIO) recIO.observe(v); else v.autoplay = true;
+        } else {
+          v.controls = true;
+          if (first) v.autoplay = true;
+        }
+        v.setAttribute('aria-label', piece.getAttribute('aria-label') || tTitle.textContent);
+        item.appendChild(v);
+      } else {
+        var img = document.createElement('img');
+        img.src = piece.getAttribute('src'); img.alt = piece.getAttribute('alt') || '';
+        if (piece.className) img.className = piece.className;
+        if (!first) img.loading = 'lazy';
+        item.appendChild(img);
+      }
+      return item;
+    }
+
+
+    /* copy a template block into the sidebar, or hide that part when the project has none */
+    function fill(box, tpl, sel) {
+      var src = tpl && tpl.content.querySelector(sel);
+      box.textContent = '';
+      if (src) Array.prototype.forEach.call(src.children, function (c) { box.appendChild(c.cloneNode(true)); });
+      box.hidden = !src;
+    }
+    function show(t) {
+      tTitle.textContent = t.dataset.title;
+      tKind.textContent = t.dataset.kind || '';
+      var tpl = t.dataset.project && document.getElementById(t.dataset.project);
+      fill(facts, tpl, '[data-details]');
+      fill(about, tpl, '[data-about]');
+      view.querySelector('.gd-side').scrollTop = 0;
+      stage.textContent = '';
+      var pieces = piecesFor(t);
+      stage.classList.toggle('solo', pieces.length === 1 && !pieces[0].hasAttribute('data-site'));
+      pieces.forEach(function (p, n) { stage.appendChild(build(p, n === 0)); });
+      stage.scrollTop = 0; view.scrollTop = 0;
+    }
+    function open(t) {
+      lastFocus = document.activeElement;
+      if (view.showModal) view.showModal(); else view.setAttribute('open', '');
+      show(t);
+    }
+    function close() { if (view.open && view.close) view.close(); else view.removeAttribute('open'); }
+
+    tiles.forEach(function (t) { t.addEventListener('click', function () { open(t); }); });
+    document.getElementById('gdClose').addEventListener('click', close);
+    /* a click on the empty space beside the pictures closes; the pictures themselves don't */
+    stage.addEventListener('click', function (e) { if (e.target === stage) close(); });
+    view.addEventListener('close', function () {
+      stage.textContent = '';   /* stops any sound and the live site */
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
+    });
+  })();
+
+  /* ---------- playground ---------- */
+  (function () {
+    var root = document.documentElement;
+    var section = document.getElementById('playground');
+    var pin = document.getElementById('pgPin');
+    var track = document.getElementById('pgTrack');
+    var bar = document.getElementById('pgBar');
+    var cards = Array.prototype.slice.call(track.querySelectorAll('.pg-card'));
+    var live = cards.filter(function (c) { return c.dataset.src; });
+    var wide = window.matchMedia('(min-width: 761px) and (min-height: 560px)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var dist = 0, ticking = false;
+
+    /* 1. live previews: scale a 1280×800 page down to the card, load it when it gets close */
+    function fit(card) {
+      var screen = card.querySelector('.pg-screen');
+      screen.style.setProperty('--s', screen.clientWidth / 1280);
+    }
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(function (entries) {
+        entries.forEach(function (e) { fit(e.target.closest('.pg-card')); });
+      });
+      live.forEach(function (c) { ro.observe(c.querySelector('.pg-screen')); });
+    }
+    function mount(card) {
+      var f = card.querySelector('iframe');
+      if (!f.getAttribute('src')) f.setAttribute('src', card.dataset.src);
+      fit(card);
+    }
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) {
+          live.forEach(mount);
+          near.disconnect();
+        }
+      }, { rootMargin: '100% 0px' });
+      near.observe(section);
+    } else {
+      live.forEach(mount);
+    }
+
+    /* a running preview must never take keyboard focus from the page
+       (Bloom focuses its canvas on start, which would swallow arrow keys and Space) */
+    window.addEventListener('blur', function () {
+      setTimeout(function () {
+        var el = document.activeElement;
+        if (el && el.tagName === 'IFRAME' && el.closest('.pg-screen')) {
+          el.blur();
+          if (document.activeElement === el) { section.tabIndex = -1; section.focus({ preventScroll: true }); }
+        }
+      }, 0);
+    });
+
+    /* 2. pinned sideways scroll */
+    function pinned() { return wide.matches && !still.matches; }
+
+    function measure() {
+      root.classList.toggle('pg-pinned', pinned());
+      if (!pinned()) {
+        section.style.height = '';
+        track.style.transform = '';
+        cards.forEach(function (c) { c.style.removeProperty('--tilt'); c.style.removeProperty('--fade'); });
+        return;
+      }
+      dist = Math.max(0, track.offsetWidth - pin.clientWidth);
+      var padTop = parseFloat(getComputedStyle(section).paddingTop) || 0;
+      section.style.height = (padTop + pin.offsetHeight + dist) + 'px';
+      update();
+    }
+
+    function update() {
+      ticking = false;
+      if (!pinned()) return;
+      var padTop = parseFloat(getComputedStyle(section).paddingTop) || 0;
+      var y = -(section.getBoundingClientRect().top + padTop);
+      var p = dist ? Math.min(1, Math.max(0, y / dist)) : 0;
+      track.style.transform = 'translate3d(' + (-p * dist).toFixed(1) + 'px,0,0)';
+      bar.style.setProperty('--p', p.toFixed(4));
+
+      /* cards away from the middle lean a little and fade back, like stickers waiting their turn */
+      var mid = window.innerWidth / 2;
+      cards.forEach(function (c) {
+        var r = c.getBoundingClientRect();
+        var d = ((r.left + r.width / 2) - mid) / window.innerWidth;
+        var a = Math.min(Math.abs(d), .7);
+        c.style.setProperty('--tilt', (d * 3.5).toFixed(2) + 'deg');
+        c.style.setProperty('--fade', (1 - a * .55).toFixed(3));
+      });
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', measure);
+    [wide, still].forEach(function (mq) {
+      if (mq.addEventListener) mq.addEventListener('change', measure);
+      else if (mq.addListener) mq.addListener(measure);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    window.addEventListener('load', measure);
+    measure();
+
+    /* 3. play a project full-screen, right on the page */
+    var player = document.getElementById('pgPlayer');
+    var frame = document.getElementById('pgPlayerFrame');
+    var title = document.getElementById('pgPlayerTitle');
+    var openLink = document.getElementById('pgPlayerOpen');
+    var lastFocus = null;
+
+    function play(card) {
+      lastFocus = document.activeElement;
+      title.textContent = card.dataset.title;
+      frame.title = card.dataset.title;
+      openLink.href = card.dataset.src;
+      frame.src = card.dataset.src;
+      if (player.showModal) player.showModal(); else player.setAttribute('open', '');
+    }
+    function stop() {
+      if (player.open && player.close) player.close(); else player.removeAttribute('open');
+    }
+    player.addEventListener('close', function () {
+      frame.src = 'about:blank';           /* stops the music and the animation */
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
+    });
+    /* focus the game so its keyboard shortcuts work; Esc inside it still closes the player */
+    frame.addEventListener('load', function () {
+      if (!player.open || frame.src === 'about:blank') return;
+      frame.focus();
+      try {
+        frame.contentWindow.addEventListener('keydown', function (e) { if (e.key === 'Escape') stop(); });
+      } catch (err) { /* opened from disk: the browser keeps the frame separate, the close button still works */ }
+    });
+    document.getElementById('pgPlayerClose').addEventListener('click', stop);
+    player.addEventListener('click', function (e) { if (e.target === player) stop(); });
+
+    live.forEach(function (card) {
+      card.querySelector('.pg-screen').addEventListener('click', function () { play(card); });
+      card.querySelector('[data-play]').addEventListener('click', function () { play(card); });
+    });
+
+    /* 4. nav: underline whichever part of the page you're in */
+    var links = {
+      product: document.querySelector('.nav a[href="#product"]'),
+      graphic: document.querySelector('.nav a[href="#graphic"]'),
+      playground: document.querySelector('.nav a[href="#playground"]'),
+      about: document.querySelector('.nav a[href="#about"]')
+    };
+    var about = document.getElementById('about');
+    var graphic = document.getElementById('graphic');
+    function spy() {
+      var line = window.innerHeight * .45;
+      var inAbout = about.getBoundingClientRect().top < line;
+      var inPlay = !inAbout && section.getBoundingClientRect().top < line;
+      var inGraphic = !inAbout && !inPlay && graphic.getBoundingClientRect().top < line;
+      links.about.classList.toggle('is-active', inAbout);
+      links.playground.classList.toggle('is-active', inPlay);
+      links.graphic.classList.toggle('is-active', inGraphic);
+      links.product.classList.toggle('is-active', !inAbout && !inPlay && !inGraphic);
+    }
+    window.addEventListener('scroll', spy, { passive: true });
+    spy();
+  })();
+</script>
+
+</body>
+</html>
